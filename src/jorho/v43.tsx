@@ -39,7 +39,8 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
 // songs: loudness measured (first 60 s, LUFS) so every bed sits where the reference bed sat (~15 dB under the voices)
 const SONG_LUFS: Record<string, number> = {'montagem-pegadora': -4.7, 'funk-abnormal': -6.3, eclipser: -4.0, 'acido-iii': -7.9, 'amor-na-praia': -4.0, 'vem-pere-reka': -9.2,
   'funk-do-balkan': -6.5, 'tipo-insta-buzeira': -4.1, 'montagem-uranium': -3.5, 'funk-sigilo': -16.2, versatile: -9.6, 'tak-tak': -9.2, 'blue-yung-kai': -12.5,
-  'lose-you-adturnup': -9.4, 'midnight-club': -13.2, 'joyful-chess-slowed': -9.9, 'interstellar-piano': -13.5, 'du-bist-full': -9.4, 'experience-einaudi': -14.6, 'montagem-alquimia': -5.4};
+  'lose-you-adturnup': -9.4, 'midnight-club': -13.2, 'joyful-chess-slowed': -9.9, 'interstellar-piano': -13.5, 'du-bist-full': -9.4, 'experience-einaudi': -14.6, 'montagem-alquimia': -5.4,
+  sahara: -6.5, 'murder-in-my-mind': -3.8, 'close-eyes': -9.9, rapture: -7.1, 'scary-garry': -4.6, 'neon-blade': -5.1, 'why-not': -3.7, rave: -5.7, 'gigachad-theme': -8.2, 'lost-soul-down': -7.5};
 const BED_LUFS = [0, -19.5, -20.1, -21.5, -21.4];
 
 const VARS: Record<string, Var> = {
@@ -284,11 +285,18 @@ const W45: Record<string, W45> = {
   V41Peyton: {open: 'cast', title: '*peyton manning* really _texts_ him??', emojis: ['1f633'], memes: [[7600, 'steve']]},
 };
 const Q45: Record<string, string> = {V41Playbook: 'HOW MANY NEW PLAYS?!', V41Coen: 'LISTEN TO WHAT HE SAID', V41Packs: 'EVERY CARD IS HIM??'};
+// user 2026-11-30: never reuse a clip's previous background song (view-jail risk) — every clip gets a song it never had
+const SONG45: Record<string, [string, number | undefined, number?]> = {
+  V41Goat: ['murder-in-my-mind', 16.85], V41Playbook: ['sahara', 35.4], V41Presnap: ['close-eyes', 20.05], V41Ant: ['rapture', 18.0], V41Golf: ['neon-blade', 24.4],
+  V41Fans: ['why-not', 4.9], V41Coen: ['gigachad-theme', 29.9], V41Ticket: ['rave', 15.85], V41Slab: ['scary-garry', undefined, 0], V41Josh: ['lost-soul-down', undefined, 0],
+  V41Neck: ['eclipser', 12.666], V41Lair: ['montagem-pegadora', 15.7], V41Rogers: ['funk-abnormal', 43.663], V41Celly: ['tak-tak', undefined, 0], V41Packs: ['acido-iii', 21.073],
+  V41Nt: ['funk-do-balkan', 11.9], V41Enter: ['montagem-uranium', 36.983], V41Redeem: ['amor-na-praia', 13.5], V41Peyton: ['vem-pere-reka', 21.1],
+};
 export const V45: [string, Spec, Var][] = V41_CFG.map(([id, k]) => {
   const w = W45[id], base = VARS[id];
   const v: Var = {...base, open: w.open === 'cast' && !base.cast ? 'tease' : w.open, q: Q45[id], openMeme: undefined, vfx: ['shakePunch'], meme: 'plain', cap: 'lilita', white: true,
     title: [w.title, w.emojis[0]], emojis: w.emojis, memeAt: w.memes, capEmoji: CAP_EMO,
-    song: id === 'V41Slab' ? 'montagem-alquimia' : base.song, drop: id === 'V41Slab' ? undefined : base.drop, from: id === 'V41Slab' ? 0 : base.from};
+    song: SONG45[id][0], drop: SONG45[id][1], from: SONG45[id][2] ?? 0};
   const sp = v36(k.base, {...k.c, clean: true, tease: v.open === 'tease' ? 'payoff' : v.open === 'teaseAfter' ? 'after' : undefined, memeSeed: k.seed, memeFirst: k.first});
   VKEY.set(sp, k.c.key as string);
   return [id.replace('V41', 'V45'), sp, v];
