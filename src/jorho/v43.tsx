@@ -15,12 +15,22 @@ import v36Music from './v36_music.json';
 type Open = 'tease' | 'teaseAfter' | 'zoom' | 'cast' | 'memeOpen' | 'question' | 'flash' | 'glitch';
 type Vfx = 'rgbPunch' | 'shakePunch' | 'wobble' | 'whip' | 'leak' | 'grain' | 'vhs' | 'vignette' | 'bloom' | 'bwReveal';
 type MemeStyle = 'card' | 'polaroid' | 'sticker' | 'round' | 'plain' | 'tv' | 'comic' | 'tape';
-type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number; from?: number; q?: string; openMeme?: string; cast?: string[]; people?: [RegExp, string][]};
+type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number; from?: number; q?: string; openMeme?: string; cast?: string[]; people?: [RegExp, string][];
+  // v44 (user 2026-11-30): hand-placed memes (1-2 per video, only at the real moment), new caption style, teen titles
+  memeAt?: [number, string][]; cap?: 'teen'; title?: [string, string]};
+// fresh memes for v44 (never used in an earlier batch); each keeps its own sound
+const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: number}> = {
+  nick: {img: 'nick.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, leopoint: {img: 'leopoint.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
+  kermit: {img: 'kermit.jpg', sfx: 'meme-tada', vol: 0.3, ms: 1300}, spongeshock: {img: 'spongeshock.jpg', sfx: 'gasp', vol: 0.4, ms: 1200},
+  krabs: {img: 'krabs.jpg', sfx: 'fast-whoosh', vol: 0.35, ms: 1100}, headout: {img: 'headout.jpg', sfx: 'spongebob-boowomp', vol: 0.4, ms: 1400},
+  mjcry: {img: 'mjcry.jpg', sfx: 'meme-violin', vol: 0.3, ms: 1700}, mathlady: {img: 'mathlady.jpg', sfx: 'jeopardy-think', vol: 0.3, ms: 1500},
+  smudge: {img: 'smudge.jpg', sfx: 'meme-dundun', vol: 0.35, ms: 1300}, squidward: {img: 'squidward.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
+};
 
 // songs: loudness measured (first 60 s, LUFS) so every bed sits where the reference bed sat (~15 dB under the voices)
 const SONG_LUFS: Record<string, number> = {'montagem-pegadora': -4.7, 'funk-abnormal': -6.3, eclipser: -4.0, 'acido-iii': -7.9, 'amor-na-praia': -4.0, 'vem-pere-reka': -9.2,
   'funk-do-balkan': -6.5, 'tipo-insta-buzeira': -4.1, 'montagem-uranium': -3.5, 'funk-sigilo': -16.2, versatile: -9.6, 'tak-tak': -9.2, 'blue-yung-kai': -12.5,
-  'lose-you-adturnup': -9.4, 'midnight-club': -13.2, 'joyful-chess-slowed': -9.9, 'interstellar-piano': -13.5, 'du-bist-full': -9.4, 'experience-einaudi': -14.6};
+  'lose-you-adturnup': -9.4, 'midnight-club': -13.2, 'joyful-chess-slowed': -9.9, 'interstellar-piano': -13.5, 'du-bist-full': -9.4, 'experience-einaudi': -14.6, 'montagem-alquimia': -5.4};
 const BED_LUFS = [0, -19.5, -20.1, -21.5, -21.4];
 
 const VARS: Record<string, Var> = {
@@ -76,6 +86,23 @@ const Rise = ({o, at, dur, files, side}: {o: number; at: number; dur: number; fi
   })}</>;
 };
 
+
+// v44 caption style: 2-word lowercase chunks, rounded font, the word being said goes yellow and pops; chunks tilt left/right
+const TeenCaps = ({o, words, y}: {o: number; words: Word[]; y: number}) => {
+  const ws = [...words].sort((p, q) => p.at - q.at);
+  const ch: Word[][] = [];
+  ws.forEach((w) => { const c = ch[ch.length - 1]; if (c && c.length < 2 && w.at - c[c.length - 1].at < 600) c.push(w); else ch.push([w]); });
+  let i = -1; ch.forEach((c, j) => { if (o >= c[0].at) i = j; });
+  if (i < 0) return null;
+  const c = ch[i], end = ch[i + 1]?.[0].at ?? c[c.length - 1].at + 1100;
+  if (o > end) return null;
+  const p = pop(o, c[0].at, 11, 280);
+  return <div style={{position: 'absolute', left: 40, right: 40, top: y - 50, textAlign: 'center', transform: `scale(${0.7 + 0.3 * p}) rotate(${i % 2 ? 2.5 : -2.5}deg)`}}>
+    {c.map((w, j) => { const on = o >= w.at && (j === c.length - 1 || o < c[j + 1].at); const said = o >= w.at;
+      return <span key={j} style={{display: 'inline-block', margin: '0 18px', fontFamily: 'Fredoka', fontWeight: 700, fontSize: 76, color: on ? '#FFE600' : '#fff', opacity: said ? 1 : 0,
+        transform: on ? 'scale(1.12)' : undefined, WebkitTextStroke: '9px #000', paintOrder: 'stroke fill', textShadow: '0 5px 0 #000'}}>{w.text.toLowerCase().replace(/[.,!?]$/, '')}</span>; })}
+  </div>;
+};
 const Ed = ({s, v}: {s: Spec; v: Var}) => {
   const frame = useCurrentFrame();
   const o = (frame / FPS) * 1000;
@@ -105,19 +132,19 @@ const Ed = ({s, v}: {s: Spec; v: Var}) => {
   const castDur = 1700;
   const castOn = v.open === 'cast' && v.cast?.length;
   const om = v.open === 'memeOpen' && v.openMeme ? OPEN_MEME[v.openMeme] : undefined;
-  const memes = m.memes.filter((q) => !om || MEME_KEY_OF_IMG[q.img] !== om.key);
+  const memes = v.memeAt ? v.memeAt.map(([at, k]) => ({at: at + m.tl0, img: NEW_MEMES[k].img, ms: NEW_MEMES[k].ms})) : m.memes.filter((q) => !om || MEME_KEY_OF_IMG[q.img] !== om.key);
   // people: first mention only, never a photo already shown in the opening collage
   const sorted = [...s.words].sort((p, q) => p.at - q.at);
   const people = (v.people ?? []).flatMap(([re, file]) => { const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, ''))); return w && !(v.cast ?? []).includes(file) && !(castOn && w.at < castDur) ? [{at: w.at, file}] : []; });
   const leak = has('leak') ? [...cuts, ...s.tints.map(([t]) => t)].find((t) => o >= t && o < t + 520) : undefined;
   // which memes the v36 planner already put in s.fx: drop the sound of a meme we removed (openMeme duplicate)
-  const removed = new Set(m.memes.filter((q) => !memes.includes(q)).map((q) => q.at));
+  const removed = new Set(v.memeAt ? m.memes.map((q) => q.at) : m.memes.filter((q) => !memes.includes(q)).map((q) => q.at));
   const fx = (s.fx ?? []).filter((q) => !removed.has(q.at) || ['cha-ching', 'ding-2', 'error', 'meme-fahh', 'gasp'].includes(q.file));
   const songG = Math.pow(10, (BED_LUFS[(v36Music as Record<string, {bed: number}>)[VKEY.get(s) ?? 'pb']?.bed ?? 1] - SONG_LUFS[v.song]) / 20);
   const songFrom = v.drop !== undefined && rv !== undefined ? Math.max(0, v.drop * 1000 - rv) : (v.from ?? 0) * 1000;
-  return <Frame o={o} top={s.top} noIntro={noIntro} emoji={EMO.get(s)}
+  return <Frame o={o} top={v.title?.[0] ?? s.top} noIntro={noIntro} emoji={v.title?.[1] ?? EMO.get(s)}
     over={<>
-      <OneWord o={o} words={s.words} y={s.wordY} />
+      {v.cap === 'teen' ? <TeenCaps o={o} words={s.words} y={s.wordY} /> : <OneWord o={o} words={s.words} y={s.wordY} />}
       <SpeechTrack src={s.src} tl={s.tl} />
       <Music file={`${v.song}.mp3`} songFrom={songFrom} level={(t) => (s.musicLevel ? s.musicLevel(t) : s.music.level) * songG * Math.min(1, (s.tl.total - t) / 400)} />
       <SfxTrack list={[
@@ -126,6 +153,7 @@ const Ed = ({s, v}: {s: Spec; v: Var}) => {
         ...(om ? [sfx(om.sfx, 0, 0.4, 1100)] : []),
         ...s.strobes.map((t) => sfx('jorho-flash', t, 0.7)), ...s.swish.map((t) => sfx('jorho-swish', t, 0.45)), ...fx,
         ...people.map((p) => sfx('jorho-swish', p.at, 0.4)),
+        ...(v.memeAt ?? []).map(([at, k]) => sfx(NEW_MEMES[k].sfx, at + m.tl0, NEW_MEMES[k].vol, NEW_MEMES[k].ms + 200)),
       ]} />
     </>}>
     <AbsoluteFill style={{filter: fl.filter(Boolean).join(' ') || undefined, transform: tf || undefined}}><Cam c={cam} o={o} /></AbsoluteFill>
@@ -162,6 +190,18 @@ export const V43: [string, Spec, Var][] = V41_CFG.map(([id, k]) => {
   VKEY.set(spec, k.c.key as string); EMO.set(spec, t?.[1] ?? '1f480');
   return [id.replace('V41', 'V43'), spec, v];
 });
+// ---- v44 example (for approval): Slab ----
+const V44_VARS: Record<string, Var> = {
+  V41Slab: {open: 'teaseAfter', vfx: ['leak', 'shakePunch'], meme: 'card', song: 'montagem-alquimia', from: 0, cap: 'teen',
+    title: ['nah why did he keep this card for 4 years', '1f62d'], memeAt: [[12940, 'spongeshock'], [15420, 'leopoint']]},
+};
+export const V44: [string, Spec, Var][] = V41_CFG.filter(([id]) => V44_VARS[id]).map(([id, k]) => {
+  const v = V44_VARS[id];
+  const sp = v36(k.base, {...k.c, clean: true, tease: v.open === 'tease' ? 'payoff' : v.open === 'teaseAfter' ? 'after' : undefined, memeSeed: k.seed, memeFirst: k.first});
+  VKEY.set(sp, k.c.key as string);
+  return [id.replace('V41', 'V44'), sp, v];
+});
+export const V44_COMPS: [string, () => JSX.Element, number][] = V44.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
 export const V43_COMPS: [string, () => JSX.Element, number][] = V43.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
 void GREEN; void RED;
 export type {Word};
