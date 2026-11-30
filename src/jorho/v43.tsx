@@ -29,6 +29,11 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   krabs: {img: 'krabs.jpg', sfx: 'fast-whoosh', vol: 0.35, ms: 1100}, headout: {img: 'headout.jpg', sfx: 'spongebob-boowomp', vol: 0.4, ms: 1400},
   mjcry: {img: 'mjcry.jpg', sfx: 'meme-violin', vol: 0.3, ms: 1700}, mathlady: {img: 'mathlady.jpg', sfx: 'jeopardy-think', vol: 0.3, ms: 1500},
   smudge: {img: 'smudge.jpg', sfx: 'meme-dundun', vol: 0.35, ms: 1300}, squidward: {img: 'squidward.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
+  blinking: {img: 'blinking.jpg', sfx: 'taco-bell-bong', vol: 0.3, ms: 1300}, dwight: {img: 'dwight.jpg', sfx: 'bruh', vol: 0.4, ms: 1200},
+  gus: {img: 'gus.jpg', sfx: 'rizz-sound-effect', vol: 0.3, ms: 1400}, jim: {img: 'jim.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
+  koala: {img: 'koala.jpg', sfx: 'gasp', vol: 0.4, ms: 1200}, kombucha: {img: 'kombucha.jpg', sfx: 'bruh', vol: 0.4, ms: 1200},
+  patrick2: {img: 'patrick2.jpg', sfx: 'anime-wow', vol: 0.32, ms: 1300}, scottno: {img: 'scottno.jpg', sfx: 'oh-hell-nah', vol: 0.35, ms: 1300},
+  steve: {img: 'steve.jpg', sfx: 'meme-impact', vol: 0.35, ms: 1300}, tiredsponge: {img: 'tiredsponge.jpg', sfx: 'meme-violin', vol: 0.3, ms: 1600},
 };
 
 // songs: loudness measured (first 60 s, LUFS) so every bed sits where the reference bed sat (~15 dB under the voices)
@@ -112,10 +117,16 @@ const TeenCaps = ({o, words, y}: {o: number; words: Word[]; y: number}) => {
 // ---- v45 white style ----
 const WhiteTitle = ({text, emojis}: {text: string; emojis: string[]}) => {
   const parts = text.split(/(\*[^*]+\*|_[^_]+_)/).filter(Boolean);
-  return <div style={{fontFamily: MONT, fontWeight: 800, fontSize: 70, lineHeight: '74px', color: '#0d0d0d', textAlign: 'center', maxWidth: 1000, textTransform: 'uppercase', letterSpacing: -1}}>
-    {parts.map((p, i) => p.startsWith('*') ? <span key={i} style={{color: '#2FD62F', WebkitTextStroke: '5px #0d0d0d', paintOrder: 'stroke fill'}}>{p.slice(1, -1)}</span>
-      : p.startsWith('_') ? <span key={i} style={{color: '#2FD62F'}}>{p.slice(1, -1)}</span> : <span key={i}>{p}</span>)}
-    {emojis.map((e, i) => <Img key={i} src={staticFile(`emoji-ios/${e}.png`)} style={{width: 62, height: 62, verticalAlign: '-8px', marginLeft: i ? 2 : 10}} />)}
+  const sty = (p: string): CSSProperties => (p.startsWith('*') ? {color: '#2FD62F', WebkitTextStroke: '5px #0d0d0d', paintOrder: 'stroke fill'} : p.startsWith('_') ? {color: '#2FD62F'} : {});
+  const clean = (p: string) => (p.startsWith('*') || p.startsWith('_') ? p.slice(1, -1) : p);
+  const last = parts[parts.length - 1], lt = clean(last).trimEnd(), cut = lt.lastIndexOf(' ');
+  const size = text.length > 40 ? 62 : 70;
+  // the emojis stay glued to the last word so they never sit alone on a line
+  return <div style={{fontFamily: MONT, fontWeight: 800, fontSize: size, lineHeight: `${size + 4}px`, color: '#0d0d0d', textAlign: 'center', maxWidth: 1010, textTransform: 'uppercase', letterSpacing: -1}}>
+    {parts.slice(0, -1).map((p, i) => <span key={i} style={sty(p)}>{clean(p)}</span>)}
+    {cut > 0 && <span style={sty(last)}>{lt.slice(0, cut + 1)}</span>}
+    <span style={{whiteSpace: 'nowrap'}}><span style={sty(last)}>{cut > 0 ? lt.slice(cut + 1) : lt}</span>
+      {emojis.map((e, i) => <Img key={i} src={staticFile(`emoji-ios/${e}.png`)} style={{width: size * 0.88, height: size * 0.88, verticalAlign: '-8px', marginLeft: i ? 2 : 10}} />)}</span>
   </div>;
 };
 const LCOL = ['#3DF53D', '#3DF53D', '#3DF53D']; // user 2026-11-30: captions black + green only
@@ -207,7 +218,7 @@ const Ed = ({s, v}: {s: Spec; v: Var}) => {
     {om && o < 950 && <AbsoluteFill style={{background: '#000', opacity: o > 800 ? 1 - (o - 800) / 150 : 1}}>
       <Img src={staticFile(`memes/${om.img}`)} style={{width: '100%', height: '100%', objectFit: 'contain', transform: `scale(${0.9 + 0.1 * pop(o, 0)})`}} /></AbsoluteFill>}
     {v.open === 'question' && o < 1700 && <div style={{position: 'absolute', left: 40, right: 40, top: 380, textAlign: 'center', transform: `scale(${pop(o, 150)})`, opacity: o > 1500 ? 1 - (o - 1500) / 200 : 1,
-      fontFamily: MONT, fontWeight: 800, fontSize: 92, lineHeight: 1.05, color: '#F9FC35', WebkitTextStroke: '9px #111', paintOrder: 'stroke fill', textShadow: '0 6px 14px rgba(0,0,0,.6)'}}>{v.q}</div>}
+      fontFamily: MONT, fontWeight: 800, fontSize: 92, lineHeight: 1.05, color: v.white ? '#3DF53D' : '#F9FC35', WebkitTextStroke: '9px #111', paintOrder: 'stroke fill', textShadow: '0 6px 14px rgba(0,0,0,.6)'}}>{v.q}</div>}
     {v.open === 'flash' && o < 380 && <AbsoluteFill style={{background: '#fff', opacity: 1 - o / 380}} />}
     <Tints o={o} list={s.tints} />
   </Frame>;
@@ -231,13 +242,49 @@ const V44_VARS: Record<string, Var> = {
   V41Slab: {open: 'teaseAfter', vfx: ['leak', 'shakePunch'], meme: 'card', song: 'montagem-alquimia', from: 0, cap: 'teen',
     title: ['nah why did he keep this card for 4 years', '1f62d'], memeAt: [[12940, 'spongeshock'], [15420, 'leopoint']]},
 };
-export const V44: [string, Spec, Var][] = [...V41_CFG.filter(([id]) => V44_VARS[id]), ...V41_CFG.filter(([id]) => id === 'V41Slab').map(([, k]) => ['V45Slab', k] as typeof V41_CFG[number])].map(([id, k]) => {
+export const V44: [string, Spec, Var][] = [...V41_CFG.filter(([id]) => V44_VARS[id])].map(([id, k]) => {
   const v = id === 'V45Slab' ? V45_SLAB : V44_VARS[id];
   const sp = v36(k.base, {...k.c, clean: true, tease: v.open === 'tease' ? 'payoff' : v.open === 'teaseAfter' ? 'after' : undefined, memeSeed: k.seed, memeFirst: k.first});
   VKEY.set(sp, k.c.key as string);
   return [id.startsWith('V45') ? id : id.replace('V41', 'V44'), sp, v];
 });
 export const V44_COMPS: [string, () => JSX.Element, number][] = V44.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
+
+// ---- v45 batch (user approved the white style 2026-11-30): black + green, 1-2 hand-timed memes (each meme once in the whole batch) ----
+const CAP_EMO: [RegExp, string][] = [[/^wow$/i, '1f633'], [/^(insane|nuts|crazy)$/i, '1f62d'], [/^goat$/i, '1f410'], [/^\$/, '1f4b0'], [/^(funny|weird|whacked)$/i, '1f480'], [/^awesome$/i, '1f525'], [/^king$/i, '1f451']];
+type W45 = {open: Open; title: string; emojis: string[]; memes: [number, string][]};
+const W45: Record<string, W45> = {
+  V41Playbook: {open: 'question', title: 'how does he learn *this many* plays _every week_', emojis: ['1f62d', '1f940'], memes: [[5500, 'mathlady']]},
+  V41Goat: {open: 'cast', title: 'over *bron* and _mj_ as goat??', emojis: ['1f480'], memes: [[5000, 'squidward']]},
+  V41Presnap: {open: 'zoom', title: 'even *tlaw* gets _fooled_ before the snap', emojis: ['1f62d'], memes: [[9100, 'nick']]},
+  V41Ant: {open: 'tease', title: 'nah whose autograph looks like an _ant_', emojis: ['1f62d', '1f940'], memes: [[4600, 'kermit']]},
+  V41Golf: {open: 'cast', title: 'who would *u* put in your _dream_ golf group', emojis: ['1f62d'], memes: [[7300, 'blinking']]},
+  V41Fans: {open: 'teaseAfter', title: '*tlaw* reacts to the _traveling trevors_', emojis: ['1f602'], memes: [[11100, 'koala']]},
+  V41Coen: {open: 'question', title: 'what *liam coen* did for _tlaw_', emojis: ['1f633'], memes: [[7800, 'jim']]},
+  V41Ticket: {open: 'teaseAfter', title: 'who gifts a qb *his own* _autograph_', emojis: ['1f62d', '1f940'], memes: [[12600, 'kombucha']]},
+  V41Slab: {open: 'teaseAfter', title: 'bro kept this card *4 years* just for _this_', emojis: ['1f62d', '1f940'], memes: [[12940, 'spongeshock'], [15420, 'leopoint']]},
+  V41Josh: {open: 'cast', title: 'pulled *josh allen* or _nah_', emojis: ['1f62d', '1f940'], memes: [[10500, 'mjcry']]},
+  V41Neck: {open: 'flash', title: 'bro got roasted for his _neck_ on stream', emojis: ['1f480'], memes: [[13400, 'headout']]},
+  V41Lair: {open: 'zoom', title: 'why did they bring up the _colts_', emojis: ['1f62d'], memes: [[16400, 'scottno']]},
+  V41Rogers: {open: 'tease', title: 'traveling trevor vs *rogers* _realm_ who wins', emojis: ['1f94a', '1f62d'], memes: [[13000, 'patrick2']]},
+  V41Celly: {open: 'flash', title: '*tlaw* finally picked a _celly_', emojis: ['1f602'], memes: [[7100, 'tiredsponge']]},
+  V41Packs: {open: 'question', title: 'would u rip a pack of *only* _tlaw_', emojis: ['1f480'], memes: [[13600, 'dwight']]},
+  V41Nt: {open: 'teaseAfter', title: 'this card was *$20k* in 2021… _now??_', emojis: ['1f62d', '1f940'], memes: [[14000, 'smudge']]},
+  V41Enter: {open: 'tease', title: 'they really bowed when *tlaw* _walked in_', emojis: ['1f451', '1f62d'], memes: [[10500, 'gus']]},
+  V41Redeem: {open: 'zoom', title: '*tlaw* didn\'t know fans _hate_ this', emojis: ['1f62d'], memes: [[15000, 'krabs']]},
+  V41Peyton: {open: 'cast', title: '*peyton manning* really _texts_ him??', emojis: ['1f633'], memes: [[7600, 'steve']]},
+};
+const Q45: Record<string, string> = {V41Playbook: 'HOW MANY NEW PLAYS?!', V41Coen: 'LISTEN TO WHAT HE SAID', V41Packs: 'EVERY CARD IS HIM??'};
+export const V45: [string, Spec, Var][] = V41_CFG.map(([id, k]) => {
+  const w = W45[id], base = VARS[id];
+  const v: Var = {...base, open: w.open === 'cast' && !base.cast ? 'tease' : w.open, q: Q45[id], openMeme: undefined, vfx: ['shakePunch'], meme: 'plain', cap: 'lilita', white: true,
+    title: [w.title, w.emojis[0]], emojis: w.emojis, memeAt: w.memes, capEmoji: CAP_EMO,
+    song: id === 'V41Slab' ? 'montagem-alquimia' : base.song, drop: id === 'V41Slab' ? undefined : base.drop, from: id === 'V41Slab' ? 0 : base.from};
+  const sp = v36(k.base, {...k.c, clean: true, tease: v.open === 'tease' ? 'payoff' : v.open === 'teaseAfter' ? 'after' : undefined, memeSeed: k.seed, memeFirst: k.first});
+  VKEY.set(sp, k.c.key as string);
+  return [id.replace('V41', 'V45'), sp, v];
+});
+export const V45_COMPS: [string, () => JSX.Element, number][] = V45.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
 export const V43_COMPS: [string, () => JSX.Element, number][] = V43.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
 void GREEN; void RED;
 export type {Word};
