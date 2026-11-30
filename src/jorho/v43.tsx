@@ -113,12 +113,12 @@ const TeenCaps = ({o, words, y}: {o: number; words: Word[]; y: number}) => {
 const WhiteTitle = ({text, emojis}: {text: string; emojis: string[]}) => {
   const parts = text.split(/(\*[^*]+\*|_[^_]+_)/).filter(Boolean);
   return <div style={{fontFamily: MONT, fontWeight: 800, fontSize: 70, lineHeight: '74px', color: '#0d0d0d', textAlign: 'center', maxWidth: 1000, textTransform: 'uppercase', letterSpacing: -1}}>
-    {parts.map((p, i) => p.startsWith('*') ? <span key={i} style={{color: '#fff', WebkitTextStroke: '6px #0d0d0d', paintOrder: 'stroke fill'}}>{p.slice(1, -1)}</span>
-      : p.startsWith('_') ? <span key={i} style={{color: '#FF8A00'}}>{p.slice(1, -1)}</span> : <span key={i}>{p}</span>)}
+    {parts.map((p, i) => p.startsWith('*') ? <span key={i} style={{color: '#2FD62F', WebkitTextStroke: '5px #0d0d0d', paintOrder: 'stroke fill'}}>{p.slice(1, -1)}</span>
+      : p.startsWith('_') ? <span key={i} style={{color: '#2FD62F'}}>{p.slice(1, -1)}</span> : <span key={i}>{p}</span>)}
     {emojis.map((e, i) => <Img key={i} src={staticFile(`emoji-ios/${e}.png`)} style={{width: 62, height: 62, verticalAlign: '-8px', marginLeft: i ? 2 : 10}} />)}
   </div>;
 };
-const LCOL = ['#3DF53D', '#FFE600', '#FF3B30'];
+const LCOL = ['#3DF53D', '#3DF53D', '#3DF53D']; // user 2026-11-30: captions black + green only
 const LilitaCaps = ({o, words, y, emo}: {o: number; words: Word[]; y: number; emo: [RegExp, string][]}) => {
   const ws = [...words].sort((p, q) => p.at - q.at);
   let i = -1; ws.forEach((w, j) => { if (o >= w.at) i = j; });
