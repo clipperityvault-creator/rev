@@ -2041,3 +2041,30 @@ export const V41_CFG: [string, ReturnType<typeof cfg41>][] = [
 ];
 export const V41: [string, Spec][] = V41_CFG.map(([id, k]) => [id, v41(k.base, k.c, k.seed, k.first)]);
 export const V41_COMPS: [string, () => JSX.Element, number][] = V41.map(([id, sp]) => [id, () => <Jorho s={sp} />, sp.tl.total]);
+
+// ==== v46 (user 2026-11-30, "2 views, improve retention"): tighten pacing by cutting the dead air between sentences.
+// Returns keep windows in the BASE spec's output timeline (drop-in for V36.keep) and a remap from the old (keep-only)
+// timeline to the new one, so hand-placed memes and reveals stay on their words. Reactions are protected: nothing is cut
+// within 0.4 s before / 1.8 s after any flash, strobe or the reveal (the laughs are the payoff).
+export const tightKeep = (base: Spec, keep: [number, number][] | undefined, reveal: number | undefined, maxGap = 650) => {
+  const k0: [number, number][] = keep ?? [[0, base.tl.total]];
+  const starts = k0.reduce<number[]>((acc, [a, b], i) => [...acc, i ? acc[i - 1] + (k0[i - 1][1] - k0[i - 1][0]) : 0], []);
+  const inv0 = (t: number) => { for (let i = 0; i < k0.length; i++) { const [a, b] = k0[i]; if (t >= starts[i] && t < starts[i] + b - a) return a + t - starts[i]; } return k0[k0.length - 1][1]; };
+  const prot: [number, number][] = [...base.tints.map(([t]) => t), ...base.strobes, ...(reveal !== undefined ? [inv0(reveal)] : [])].map((t) => [t - 400, t + 1800]);
+  const hitsProt = (a: number, b: number) => prot.some(([p, q]) => a < q && b > p);
+  const ws = [...base.words].map((w) => w.at).sort((p, q) => p - q);
+  const out: [number, number][] = [];
+  for (const [a, b] of k0) {
+    const inside = ws.filter((t) => t >= a && t < b);
+    let s = a;
+    for (let i = 0; i < inside.length - 1; i++) {
+      const g0 = inside[i] + 520, g1 = inside[i + 1] - 140;
+      if (inside[i + 1] - inside[i] > maxGap && g1 - g0 > 120 && !hitsProt(g0, g1)) { out.push([s, g0]); s = g1; }
+    }
+    out.push([s, b]);
+  }
+  const st = out.reduce<number[]>((acc, [a, b], i) => [...acc, i ? acc[i - 1] + (out[i - 1][1] - out[i - 1][0]) : 0], []);
+  const remap = (t: number) => { const x = inv0(t); for (let i = 0; i < out.length; i++) { const [a, b] = out[i]; if (x < a) return st[i]; if (x < b) return st[i] + x - a; } return st[st.length - 1] + out[out.length - 1][1] - out[out.length - 1][0]; };
+  const saved = (k0.reduce((n, [a, b]) => n + b - a, 0) - out.reduce((n, [a, b]) => n + b - a, 0));
+  return {keep: out, remap, saved};
+};

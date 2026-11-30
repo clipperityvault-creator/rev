@@ -8,7 +8,7 @@ import {Cam, FPS, Music, SfxTrack, SpeechTrack, ease, pop, sfx, type CamCfg, typ
 import {Frame, GREEN, OneWord, RED, Tints, strobe, type Word} from './kit';
 import {Rain} from './pod7';
 import {MONT} from '../e3/bars';
-import {V41_CFG, v36, type Spec} from './clips';
+import {V41_CFG, tightKeep, v36, type Spec} from './clips';
 import {TOP42} from './looks42';
 import v36Music from './v36_music.json';
 import {loadFont} from '@remotion/fonts';
@@ -21,7 +21,9 @@ type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number
   // v44 (user 2026-11-30): hand-placed memes (1-2 per video, only at the real moment), new caption style, teen titles
   memeAt?: [number, string][]; cap?: 'teen' | 'lilita'; title?: [string, string];
   // v45 white style (user ref @backyardbreaksteam): white top/bottom, black caps title with *outlined* and _orange_ words + emojis, big centered memes
-  white?: boolean; emojis?: string[]; capEmoji?: [RegExp, string][]};
+  white?: boolean; emojis?: string[]; capEmoji?: [RegExp, string][];
+  // v46: bottom white bar — 'wait for it' line before the reveal, a comment question after it
+  wait?: [string, string]; cta?: [string, string]};
 // fresh memes for v44 (never used in an earlier batch); each keeps its own sound
 const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: number}> = {
   nick: {img: 'nick.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, leopoint: {img: 'leopoint.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
@@ -116,12 +118,12 @@ const TeenCaps = ({o, words, y}: {o: number; words: Word[]; y: number}) => {
 };
 
 // ---- v45 white style ----
-const WhiteTitle = ({text, emojis}: {text: string; emojis: string[]}) => {
+const WhiteTitle = ({text, emojis, fs}: {text: string; emojis: string[]; fs?: number}) => {
   const parts = text.split(/(\*[^*]+\*|_[^_]+_)/).filter(Boolean);
   const sty = (p: string): CSSProperties => (p.startsWith('*') ? {color: '#2FD62F', WebkitTextStroke: '5px #0d0d0d', paintOrder: 'stroke fill'} : p.startsWith('_') ? {color: '#2FD62F'} : {});
   const clean = (p: string) => (p.startsWith('*') || p.startsWith('_') ? p.slice(1, -1) : p);
   const last = parts[parts.length - 1], lt = clean(last).trimEnd(), cut = lt.lastIndexOf(' ');
-  const size = text.length > 40 ? 62 : 70;
+  const size = fs ?? (text.length > 40 ? 62 : 70);
   // the emojis stay glued to the last word so they never sit alone on a line
   return <div style={{fontFamily: MONT, fontWeight: 800, fontSize: size, lineHeight: `${size + 4}px`, color: '#0d0d0d', textAlign: 'center', maxWidth: 1010, textTransform: 'uppercase', letterSpacing: -1}}>
     {parts.slice(0, -1).map((p, i) => <span key={i} style={sty(p)}>{clean(p)}</span>)}
@@ -198,6 +200,14 @@ const Ed = ({s, v}: {s: Spec; v: Var}) => {
   return <Frame o={o} top={v.title?.[0] ?? s.top} noIntro={noIntro} emoji={v.title?.[1] ?? EMO.get(s)} bg={v.white ? '#fff' : 'black'}
     title={v.white ? <WhiteTitle text={v.title?.[0] ?? s.top} emojis={v.emojis ?? ['1f62d']} /> : undefined}
     over={<>
+      {v.white && (v.wait || v.cta) && (() => {
+        const after = rv === undefined ? o > s.tl.total * 0.6 : o >= rv + 700;
+        const line = after ? v.cta : v.wait;
+        if (!line || (!after && o < 300)) return null;
+        const k = Math.min(1, (o - (after ? (rv ?? s.tl.total * 0.6) + 700 : 300)) / 120);
+        return <div style={{position: 'absolute', left: 0, right: 0, top: 1560, display: 'flex', justifyContent: 'center', transform: `scale(${0.9 + 0.1 * k})`}}>
+          <WhiteTitle text={line[0]} emojis={[line[1]]} fs={52} /></div>;
+      })()}
       {v.cap === 'lilita' ? <LilitaCaps o={o} words={s.words} y={1180} emo={v.capEmoji ?? []} /> : v.cap === 'teen' ? <TeenCaps o={o} words={s.words} y={s.wordY} /> : <OneWord o={o} words={s.words} y={s.wordY} />}
       <SpeechTrack src={s.src} tl={s.tl} />
       <Music file={`${v.song}.mp3`} songFrom={songFrom} level={(t) => (s.musicLevel ? s.musicLevel(t) : s.music.level) * songG * Math.min(1, (s.tl.total - t) / 400)} />
@@ -302,6 +312,38 @@ export const V45: [string, Spec, Var][] = V41_CFG.map(([id, k]) => {
   return [id.replace('V41', 'V45'), sp, v];
 });
 export const V45_COMPS: [string, () => JSX.Element, number][] = V45.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
+
+// ---- v46: retention pass on the 16 unposted clips (Goat, Playbook, Neck already posted) ----
+const CTA46: Record<string, [[string, string], [string, string]]> = {
+  V41Presnap: [['wait for _his answer_', '1f62d'], ['could *u* read a _defense_?', '1f447']],
+  V41Ant: [['wait for _the end_', '1f480'], ['whose autograph is _worse_?', '1f447']],
+  V41Golf: [['his _2nd pick_ though', '1f62d'], ["who's in *your* _foursome_?", '1f447']],
+  V41Fans: [['watch his _reaction_', '1f480'], ['would *u* dress up as _tlaw_?', '1f447']],
+  V41Coen: [['wait for _his answer_', '1f633'], ['best coach in the nfl _rn_?', '1f447']],
+  V41Ticket: [['watch his _face_', '1f62d'], ['keep it or _give it back_?', '1f447']],
+  V41Slab: [['wait for _it_', '1f62d'], ['would *u* give this _away_?', '1f447']],
+  V41Josh: [['read the _name_', '1f480'], ['which *josh allen* is _better_?', '1f447']],
+  V41Lair: [['wait for _the end_', '1f480'], ['*jags* or _colts_?', '1f447']],
+  V41Rogers: [['wait for _the plan_', '1f62d'], ['who wins this _fight_?', '1f447']],
+  V41Celly: [['wait for _the celly_', '1f602'], ['rate this celly _1-10_', '1f447']],
+  V41Packs: [['watch his _face_', '1f480'], ['would *u* rip a _tlaw pack_?', '1f447']],
+  V41Nt: [['wait for _the price_', '1f62d'], ["what's it worth _now_?", '1f447']],
+  V41Enter: [['watch them _bow_', '1f451'], ['would *u* bow _too_?', '1f447']],
+  V41Redeem: [['wait for _the price_', '1f62d'], ['ever waited on a _redemption_?', '1f447']],
+  V41Peyton: [['wait for _who it is_', '1f633'], ["who'd *u* want _texting u_?", '1f447']],
+};
+export const V46: [string, Spec, Var][] = V41_CFG.filter(([id]) => CTA46[id]).map(([id, k]) => {
+  const w = W45[id], base = VARS[id];
+  const t = tightKeep(k.base, k.c.keep, k.c.reveal);
+  const v: Var = {...base, open: w.open === 'cast' && !base.cast ? 'tease' : w.open, q: Q45[id], openMeme: undefined, vfx: ['shakePunch'], meme: 'plain', cap: 'lilita', white: true,
+    title: [w.title, w.emojis[0]], emojis: w.emojis, memeAt: w.memes.map(([at, m]) => [t.remap(at), m] as [number, string]), capEmoji: CAP_EMO,
+    song: SONG45[id][0], drop: SONG45[id][1], from: SONG45[id][2] ?? 0, wait: CTA46[id][0], cta: CTA46[id][1]};
+  const sp = v36(k.base, {...k.c, keep: t.keep, reveal: k.c.reveal !== undefined ? t.remap(k.c.reveal) : undefined, clean: true,
+    tease: v.open === 'tease' ? 'payoff' : v.open === 'teaseAfter' ? 'after' : undefined, memeSeed: k.seed, memeFirst: k.first});
+  VKEY.set(sp, k.c.key as string);
+  return [id.replace('V41', 'V46'), sp, v];
+});
+export const V46_COMPS: [string, () => JSX.Element, number][] = V46.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
 export const V43_COMPS: [string, () => JSX.Element, number][] = V43.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
 void GREEN; void RED;
 export type {Word};
