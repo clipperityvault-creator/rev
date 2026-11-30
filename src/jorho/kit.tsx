@@ -29,19 +29,19 @@ export const introFilter = (o: number) => {
   const bright = interpolate(f, [0, 4, 10, 18], [1.9, 1.45, 1.15, 1], clamp);
   return `blur(${blur}px) brightness(${bright}) contrast(${2 - bright * 0.9 > 0.6 ? 2 - bright * 0.9 : 0.6})`;
 };
-export const Frame = ({o, top, children, over, noIntro, emoji = '1f480'}: {o: number; top: string; children: ReactNode; over?: ReactNode; noIntro?: boolean; emoji?: string}) => {
+export const Frame = ({o, top, children, over, noIntro, emoji = '1f480', bg = 'black', title}: {o: number; top: string; children: ReactNode; over?: ReactNode; noIntro?: boolean; emoji?: string; bg?: string; title?: ReactNode}) => {
   const f = noIntro ? 999 : fr(o);
   const t = interpolate(f, INTRO_F, INTRO_TOP, clamp);
   const b = interpolate(f, INTRO_F, INTRO_BOT, clamp);
   const smear = f < 16 ? interpolate(f, [0, 16], [70, 0], clamp) : 0;
-  return <AbsoluteFill style={{background: 'black'}}>
+  return <AbsoluteFill style={{background: bg}}>
     <div style={{position: 'absolute', left: 0, top: BOX_TOP, width: W, height: BOX_H, overflow: 'hidden', clipPath: `inset(${t - BOX_TOP}px 0 ${BOX_BOTTOM - b}px 0)`}}>
       <AbsoluteFill style={{transform: f < 19 ? `translateX(${smear}px) scale(1.12)` : undefined, filter: (!noIntro && introFilter(o)) || undefined}}>{children}</AbsoluteFill>
     </div>
     <div style={{position: 'absolute', left: 0, width: W, bottom: 1920 - t + 3, display: 'flex', justifyContent: 'center'}}>
-      <div style={{fontFamily: MONT, fontWeight: 700, fontSize: 58, lineHeight: '65px', color: 'white', textAlign: 'center', maxWidth: 900}}>
+      {title ?? <div style={{fontFamily: MONT, fontWeight: 700, fontSize: 58, lineHeight: '65px', color: 'white', textAlign: 'center', maxWidth: 900}}>
         {top.split(' ').slice(0, -1).join(' ')} <span style={{whiteSpace: 'nowrap'}}>{top.split(' ').slice(-1)[0]}<Img src={staticFile(`emoji-ios/${emoji}.png`)} style={{width: 50, height: 50, verticalAlign: '-6px', marginLeft: 4}} /></span>
-      </div>
+      </div>}
     </div>
     {over}
   </AbsoluteFill>;

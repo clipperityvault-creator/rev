@@ -11,13 +11,17 @@ import {MONT} from '../e3/bars';
 import {V41_CFG, v36, type Spec} from './clips';
 import {TOP42} from './looks42';
 import v36Music from './v36_music.json';
+import {loadFont} from '@remotion/fonts';
+loadFont({family: 'Lilita One', url: staticFile('fonts/lilita-one-400-normal.woff2'), weight: '400'});
 
 type Open = 'tease' | 'teaseAfter' | 'zoom' | 'cast' | 'memeOpen' | 'question' | 'flash' | 'glitch';
 type Vfx = 'rgbPunch' | 'shakePunch' | 'wobble' | 'whip' | 'leak' | 'grain' | 'vhs' | 'vignette' | 'bloom' | 'bwReveal';
 type MemeStyle = 'card' | 'polaroid' | 'sticker' | 'round' | 'plain' | 'tv' | 'comic' | 'tape';
 type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number; from?: number; q?: string; openMeme?: string; cast?: string[]; people?: [RegExp, string][];
   // v44 (user 2026-11-30): hand-placed memes (1-2 per video, only at the real moment), new caption style, teen titles
-  memeAt?: [number, string][]; cap?: 'teen'; title?: [string, string]};
+  memeAt?: [number, string][]; cap?: 'teen' | 'lilita'; title?: [string, string];
+  // v45 white style (user ref @backyardbreaksteam): white top/bottom, black caps title with *outlined* and _orange_ words + emojis, big centered memes
+  white?: boolean; emojis?: string[]; capEmoji?: [RegExp, string][]};
 // fresh memes for v44 (never used in an earlier batch); each keeps its own sound
 const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: number}> = {
   nick: {img: 'nick.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, leopoint: {img: 'leopoint.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
@@ -104,6 +108,33 @@ const TeenCaps = ({o, words, y}: {o: number; words: Word[]; y: number}) => {
         transform: on ? 'scale(1.12)' : undefined, WebkitTextStroke: '9px #000', paintOrder: 'stroke fill', textShadow: '0 5px 0 #000'}}>{w.text.toLowerCase().replace(/[.,!?]$/, '')}</span>; })}
   </div>;
 };
+
+// ---- v45 white style ----
+const WhiteTitle = ({text, emojis}: {text: string; emojis: string[]}) => {
+  const parts = text.split(/(\*[^*]+\*|_[^_]+_)/).filter(Boolean);
+  return <div style={{fontFamily: MONT, fontWeight: 800, fontSize: 70, lineHeight: '74px', color: '#0d0d0d', textAlign: 'center', maxWidth: 1000, textTransform: 'uppercase', letterSpacing: -1}}>
+    {parts.map((p, i) => p.startsWith('*') ? <span key={i} style={{color: '#fff', WebkitTextStroke: '6px #0d0d0d', paintOrder: 'stroke fill'}}>{p.slice(1, -1)}</span>
+      : p.startsWith('_') ? <span key={i} style={{color: '#FF8A00'}}>{p.slice(1, -1)}</span> : <span key={i}>{p}</span>)}
+    {emojis.map((e, i) => <Img key={i} src={staticFile(`emoji-ios/${e}.png`)} style={{width: 62, height: 62, verticalAlign: '-8px', marginLeft: i ? 2 : 10}} />)}
+  </div>;
+};
+const LCOL = ['#3DF53D', '#FFE600', '#FF3B30'];
+const LilitaCaps = ({o, words, y, emo}: {o: number; words: Word[]; y: number; emo: [RegExp, string][]}) => {
+  const ws = [...words].sort((p, q) => p.at - q.at);
+  let i = -1; ws.forEach((w, j) => { if (o >= w.at) i = j; });
+  if (i < 0 || o > (ws[i + 1]?.at ?? ws[i].at + 1300)) return null;
+  const w = ws[i], h = [...w.text].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, i);
+  const size = 84 + (h % 4) * 12, col = LCOL[(i + (h % 2)) % 3];
+  const e = emo.find(([re]) => re.test(w.text));
+  const k = Math.min(1, (o - w.at) / 70);
+  return <div style={{position: 'absolute', left: 30, right: 30, top: y - size / 2, textAlign: 'center', transform: `scale(${0.85 + 0.15 * k})`}}>
+    <span style={{fontFamily: 'Lilita One', fontSize: size, color: col, WebkitTextStroke: '10px #000', paintOrder: 'stroke fill', textShadow: '0 6px 0 #000', textTransform: 'uppercase', letterSpacing: 1}}>{w.text.replace(/[.,!?]$/, '')}</span>
+    {e && <Img src={staticFile(`emoji-ios/${e[1]}.png`)} style={{width: size * 0.9, height: size * 0.9, verticalAlign: `-${size * 0.12}px`, marginLeft: 10}} />}
+  </div>;
+};
+const BigMeme = ({o, at, to, img}: {o: number; at: number; to: number; img: string}) => (o < at || o >= to ? null
+  : <div style={{position: 'absolute', left: 90, right: 90, top: 150, bottom: 150, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+      <Img src={staticFile(`memes/${img}`)} style={{width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 0 0 #222) drop-shadow(0 10px 24px rgba(0,0,0,.45))'}} /></div>);
 const Ed = ({s, v}: {s: Spec; v: Var}) => {
   const frame = useCurrentFrame();
   const o = (frame / FPS) * 1000;
@@ -143,9 +174,10 @@ const Ed = ({s, v}: {s: Spec; v: Var}) => {
   const fx = (s.fx ?? []).filter((q) => !removed.has(q.at) || ['cha-ching', 'ding-2', 'error', 'meme-fahh', 'gasp'].includes(q.file));
   const songG = Math.pow(10, (BED_LUFS[(v36Music as Record<string, {bed: number}>)[VKEY.get(s) ?? 'pb']?.bed ?? 1] - SONG_LUFS[v.song]) / 20);
   const songFrom = v.drop !== undefined && rv !== undefined ? Math.max(0, v.drop * 1000 - rv) : (v.from ?? 0) * 1000;
-  return <Frame o={o} top={v.title?.[0] ?? s.top} noIntro={noIntro} emoji={v.title?.[1] ?? EMO.get(s)}
+  return <Frame o={o} top={v.title?.[0] ?? s.top} noIntro={noIntro} emoji={v.title?.[1] ?? EMO.get(s)} bg={v.white ? '#fff' : 'black'}
+    title={v.white ? <WhiteTitle text={v.title?.[0] ?? s.top} emojis={v.emojis ?? ['1f62d']} /> : undefined}
     over={<>
-      {v.cap === 'teen' ? <TeenCaps o={o} words={s.words} y={s.wordY} /> : <OneWord o={o} words={s.words} y={s.wordY} />}
+      {v.cap === 'lilita' ? <LilitaCaps o={o} words={s.words} y={1180} emo={v.capEmoji ?? []} /> : v.cap === 'teen' ? <TeenCaps o={o} words={s.words} y={s.wordY} /> : <OneWord o={o} words={s.words} y={s.wordY} />}
       <SpeechTrack src={s.src} tl={s.tl} />
       <Music file={`${v.song}.mp3`} songFrom={songFrom} level={(t) => (s.musicLevel ? s.musicLevel(t) : s.music.level) * songG * Math.min(1, (s.tl.total - t) / 400)} />
       <SfxTrack list={[
@@ -168,8 +200,8 @@ const Ed = ({s, v}: {s: Spec; v: Var}) => {
           <div style={{position: 'absolute', left: 50, top: 50, fontFamily: MONT, fontWeight: 800, fontSize: 80, color: '#fff', textShadow: '3px 0 #f0f, -3px 0 #0ff'}}>◀◀ REWIND</div></AbsoluteFill>
       : <AbsoluteFill style={{background: 'repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 2px, transparent 2px 7px)', opacity: 1 - (o - m.tl0) / 1100}}>
           <svg width={260} height={150} style={{position: 'absolute', left: 60, top: 440}}><polygon points="120,10 120,140 10,75" fill="#fff" /><polygon points="245,10 245,140 135,75" fill="#fff" /></svg></AbsoluteFill>)}
-    {m.money !== undefined && <Rain o={o} at={m.money} to={m.money + 1600} code="1f4b5" n={14} />}
-    {memes.map((q, j) => <MemeBox key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} left={j % 2 === 0} style={v.meme} />)}
+    {m.money !== undefined && !v.white && <Rain o={o} at={m.money} to={m.money + 1600} code="1f4b5" n={14} />}
+    {memes.map((q, j) => v.white ? <BigMeme key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} /> : <MemeBox key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} left={j % 2 === 0} style={v.meme} />)}
     {castOn ? <Rise o={o} at={0} dur={castDur} files={v.cast!} side={0} /> : null}
     {people.map((p, j) => <Rise key={`p${j}`} o={o} at={p.at} dur={1900} files={[p.file]} side={j + 1} />)}
     {om && o < 950 && <AbsoluteFill style={{background: '#000', opacity: o > 800 ? 1 - (o - 800) / 150 : 1}}>
@@ -192,15 +224,18 @@ export const V43: [string, Spec, Var][] = V41_CFG.map(([id, k]) => {
   return [id.replace('V41', 'V43'), spec, v];
 });
 // ---- v44 example (for approval): Slab ----
+const V45_SLAB: Var = {open: 'teaseAfter', vfx: ['shakePunch'], meme: 'plain', song: 'montagem-alquimia', from: 0, cap: 'lilita', white: true,
+  title: ['bro kept this card *4 years* just for _this_', '1f62d'], emojis: ['1f62d', '1f940'], memeAt: [[12940, 'spongeshock'], [15420, 'leopoint']],
+  capEmoji: [[/^wow$/i, '1f633'], [/^tiger'?s?$/i, '1f525'], [/^awesome$/i, '1f602']]};
 const V44_VARS: Record<string, Var> = {
   V41Slab: {open: 'teaseAfter', vfx: ['leak', 'shakePunch'], meme: 'card', song: 'montagem-alquimia', from: 0, cap: 'teen',
     title: ['nah why did he keep this card for 4 years', '1f62d'], memeAt: [[12940, 'spongeshock'], [15420, 'leopoint']]},
 };
-export const V44: [string, Spec, Var][] = V41_CFG.filter(([id]) => V44_VARS[id]).map(([id, k]) => {
-  const v = V44_VARS[id];
+export const V44: [string, Spec, Var][] = [...V41_CFG.filter(([id]) => V44_VARS[id]), ...V41_CFG.filter(([id]) => id === 'V41Slab').map(([, k]) => ['V45Slab', k] as typeof V41_CFG[number])].map(([id, k]) => {
+  const v = id === 'V45Slab' ? V45_SLAB : V44_VARS[id];
   const sp = v36(k.base, {...k.c, clean: true, tease: v.open === 'tease' ? 'payoff' : v.open === 'teaseAfter' ? 'after' : undefined, memeSeed: k.seed, memeFirst: k.first});
   VKEY.set(sp, k.c.key as string);
-  return [id.replace('V41', 'V44'), sp, v];
+  return [id.startsWith('V45') ? id : id.replace('V41', 'V44'), sp, v];
 });
 export const V44_COMPS: [string, () => JSX.Element, number][] = V44.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
 export const V43_COMPS: [string, () => JSX.Element, number][] = V43.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
