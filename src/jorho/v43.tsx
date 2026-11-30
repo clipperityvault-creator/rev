@@ -135,7 +135,7 @@ const LilitaCaps = ({o, words, y, emo}: {o: number; words: Word[]; y: number; em
   let i = -1; ws.forEach((w, j) => { if (o >= w.at) i = j; });
   if (i < 0 || o > (ws[i + 1]?.at ?? ws[i].at + 1300)) return null;
   const w = ws[i], h = [...w.text].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, i);
-  const size = 84 + (h % 4) * 12, col = LCOL[(i + (h % 2)) % 3];
+  const size = 66 + (h % 4) * 8, col = LCOL[(i + (h % 2)) % 3];
   const e = emo.find(([re]) => re.test(w.text));
   const k = Math.min(1, (o - w.at) / 70);
   return <div style={{position: 'absolute', left: 30, right: 30, top: y - size / 2, textAlign: 'center', transform: `scale(${0.85 + 0.15 * k})`}}>
@@ -183,6 +183,15 @@ const Ed = ({s, v}: {s: Spec; v: Var}) => {
   // which memes the v36 planner already put in s.fx: drop the sound of a meme we removed (openMeme duplicate)
   const removed = new Set(v.memeAt ? m.memes.map((q) => q.at) : m.memes.filter((q) => !memes.includes(q)).map((q) => q.at));
   const fx = (s.fx ?? []).filter((q) => !removed.has(q.at) || ['cha-ching', 'ding-2', 'error', 'meme-fahh', 'gasp'].includes(q.file));
+  // white style (user 2026-11-30): more meme SFX — every red flash is the FAHH, and a vine boom on up to 3 punch-ins
+  // (≥3 s apart, never within 1 s of a meme, a flash or the reveal)
+  if (v.white) {
+    for (let j = fx.length - 1; j >= 0; j--) if (fx[j].file === 'error' || fx[j].file === 'gasp') fx[j] = sfx('meme-fahh', fx[j].at, 0.38, 1400);
+    const busy = [...memes.map((q) => q.at), ...s.tints.map(([t]) => t), ...s.strobes, ...(rv !== undefined ? [rv] : []), ...people.map((p) => p.at)];
+    const booms: number[] = [];
+    for (const t of s.punch ?? []) if (booms.length < 3 && t > m.tl0 + 400 && busy.every((b) => Math.abs(b - t) > 1000) && booms.every((b) => Math.abs(b - t) > 3000)) booms.push(t);
+    booms.forEach((t) => fx.push(sfx('vine-boom', t, 0.3)));
+  }
   const songG = Math.pow(10, (BED_LUFS[(v36Music as Record<string, {bed: number}>)[VKEY.get(s) ?? 'pb']?.bed ?? 1] - SONG_LUFS[v.song]) / 20);
   const songFrom = v.drop !== undefined && rv !== undefined ? Math.max(0, v.drop * 1000 - rv) : (v.from ?? 0) * 1000;
   return <Frame o={o} top={v.title?.[0] ?? s.top} noIntro={noIntro} emoji={v.title?.[1] ?? EMO.get(s)} bg={v.white ? '#fff' : 'black'}
