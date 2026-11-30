@@ -329,3 +329,5 @@
 - they really bowed when tlaw walked in 👑😭 (enter)
 - tlaw didn't know fans hate this 😭 (redeem)
 - peyton manning really texts him?? 😳 (peyton)
+- tlaw's nba goat pick is actually crazy 😭🥀 (v45 goat, replaces 'over bron and mj as goat??')
+- why do fans hate waiting on his autograph 😭 (v45 redeem)

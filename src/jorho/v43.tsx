@@ -265,7 +265,7 @@ const CAP_EMO: [RegExp, string][] = [[/^wow$/i, '1f633'], [/^(insane|nuts|crazy)
 type W45 = {open: Open; title: string; emojis: string[]; memes: [number, string][]};
 const W45: Record<string, W45> = {
   V41Playbook: {open: 'question', title: 'how does he learn *this many* plays _every week_', emojis: ['1f62d', '1f940'], memes: [[5500, 'mathlady']]},
-  V41Goat: {open: 'cast', title: 'over *bron* and _mj_ as goat??', emojis: ['1f480'], memes: [[5000, 'squidward']]},
+  V41Goat: {open: 'cast', title: "*tlaw's* nba goat pick is _actually crazy_", emojis: ['1f62d', '1f940'], memes: [[5000, 'squidward']]},
   V41Presnap: {open: 'zoom', title: 'even *tlaw* gets _fooled_ before the snap', emojis: ['1f62d'], memes: [[9100, 'nick']]},
   V41Ant: {open: 'tease', title: 'nah whose autograph looks like an _ant_', emojis: ['1f62d', '1f940'], memes: [[4600, 'kermit']]},
   V41Golf: {open: 'cast', title: 'who would *u* put in your _dream_ golf group', emojis: ['1f62d'], memes: [[7300, 'blinking']]},
@@ -281,7 +281,7 @@ const W45: Record<string, W45> = {
   V41Packs: {open: 'question', title: 'would u rip a pack of *only* _tlaw_', emojis: ['1f480'], memes: [[13600, 'dwight']]},
   V41Nt: {open: 'teaseAfter', title: 'this card was *$20k* in 2021… _now??_', emojis: ['1f62d', '1f940'], memes: [[14000, 'smudge']]},
   V41Enter: {open: 'tease', title: 'they really bowed when *tlaw* _walked in_', emojis: ['1f451', '1f62d'], memes: [[10500, 'gus']]},
-  V41Redeem: {open: 'zoom', title: '*tlaw* didn\'t know fans _hate_ this', emojis: ['1f62d'], memes: [[15000, 'krabs']]},
+  V41Redeem: {open: 'zoom', title: 'why do fans *hate* waiting on _his_ autograph', emojis: ['1f62d'], memes: [[15000, 'krabs']]},
   V41Peyton: {open: 'cast', title: '*peyton manning* really _texts_ him??', emojis: ['1f633'], memes: [[7600, 'steve']]},
 };
 const Q45: Record<string, string> = {V41Playbook: 'HOW MANY NEW PLAYS?!', V41Coen: 'LISTEN TO WHAT HE SAID', V41Packs: 'EVERY CARD IS HIM??'};
