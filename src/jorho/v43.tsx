@@ -62,8 +62,9 @@ const shotAt = (shots: [number, Seat][], o: number) => shots.reduce<Seat>((w, [t
 const BW = 1080, BH = 1077;
 
 const MemeBox = ({o, at, to, img, left, style}: {o: number; at: number; to: number; img: string; left: boolean; style: MemeStyle}) => {
-  if (o < at || o >= to + 160) return null;
-  const p = pop(o, at), out = o > to ? 1 - (o - to) / 160 : 1;
+  // user 2026-11-30: memes just POP — on screen at full size on their frame, gone on their last frame (no grow-in / shrink-out)
+  if (o < at || o >= to) return null;
+  const p = 1, out = 1;
   const fr: CSSProperties = ({
     card: {border: '7px solid #fff', borderRadius: 14, boxShadow: '0 12px 28px rgba(0,0,0,.6)'}, polaroid: {border: '14px solid #fff', borderBottomWidth: 54, boxShadow: '0 14px 30px rgba(0,0,0,.55)'},
     sticker: {border: '12px solid #fff', borderRadius: 34}, round: {borderRadius: 48, boxShadow: '0 16px 36px rgba(0,0,0,.55)'}, plain: {borderRadius: 6},
