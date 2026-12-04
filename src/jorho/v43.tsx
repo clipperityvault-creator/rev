@@ -347,3 +347,123 @@ export const V46_COMPS: [string, () => JSX.Element, number][] = V46.map(([id, s,
 export const V43_COMPS: [string, () => JSX.Element, number][] = V43.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
 void GREEN; void RED;
 export type {Word};
+
+// ==== v47 (user 2026-12-04 reference: full-screen annotated edit) ====================================================
+// full-bleed tight framing on the speaker, soft glow grade + dark edges, captions that BUILD word by word in colours,
+// stage-direction labels (*WAIT FOR …*, *THINKING* 🤔, ??? 😳), a TREVOR LAWRENCE ▼ name tag, a red circle drawn round
+// his face, people collages rising in, red flash on the cold open, end label + fade to dark.
+type Ann = ['top' | 'name' | 'think' | 'q' | 'circle' | 'label' | 'end', number, number?, string?, string?];
+const A_YEL = '#FFE600', A_RED = '#FF2A2A';
+const capCols = ['#FFFFFF', '#3DF53D', '#2BE0FF', '#FFE600'];
+const BuildCaps = ({o, words}: {o: number; words: Word[]}) => {
+  const ws = [...words].sort((p, q) => p.at - q.at);
+  const ch: Word[][] = [];
+  ws.forEach((w) => { const c = ch[ch.length - 1]; if (c && c.length < 4 && w.at - c[c.length - 1].at < 700) c.push(w); else ch.push([w]); });
+  let i = -1; ch.forEach((c, j) => { if (o >= c[0].at) i = j; });
+  if (i < 0) return null;
+  const c = ch[i], end = ch[i + 1]?.[0].at ?? c[c.length - 1].at + 1100;
+  if (o > end) return null;
+  const shown = c.filter((w) => o >= w.at);
+  const lines = shown.length > 2 ? [shown.slice(0, Math.ceil(shown.length / 2)), shown.slice(Math.ceil(shown.length / 2))] : [shown];
+  const col2 = capCols[1 + (i % 3)];
+  return <div style={{position: 'absolute', left: 40, right: 40, top: 1180, textAlign: 'center'}}>
+    {lines.map((ln, li) => <div key={li} style={{lineHeight: 1.05}}>{ln.map((w, j) => {
+      const k = Math.min(1, (o - w.at) / 90);
+      return <span key={j} style={{display: 'inline-block', margin: '0 10px', fontFamily: 'Lilita One', fontSize: 78, color: li === lines.length - 1 && lines.length > 1 ? col2 : li === 0 && lines.length === 1 && j === ln.length - 1 && ln.length > 1 ? col2 : '#fff',
+        WebkitTextStroke: '9px #000', paintOrder: 'stroke fill', textShadow: '0 5px 0 #000', textTransform: 'uppercase', transform: `scale(${0.75 + 0.25 * k})`, letterSpacing: 1}}>{w.text.replace(/[.,!]$/, '')}</span>;
+    })}</div>)}
+  </div>;
+};
+const italic = (size: number, color: string): CSSProperties => ({fontFamily: 'Inter', fontWeight: 800, fontStyle: 'italic', fontSize: size, color, letterSpacing: 4, textTransform: 'uppercase',
+  WebkitTextStroke: '7px #1a0d00', paintOrder: 'stroke fill', textShadow: '0 4px 0 #1a0d00', whiteSpace: 'nowrap'});
+const AnnLayer = ({o, list, total}: {o: number; list: Ann[]; total: number}) => <>{list.map(([kind, at, to0, text, emoji], i) => {
+  const to = to0 ?? at + 1300;
+  if (o < at || o >= to) return null;
+  const k = Math.min(1, (o - at) / 110), out = Math.min(1, (to - o) / 120);
+  const center: CSSProperties = {position: 'absolute', left: 0, right: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', opacity: out};
+  const em = (e?: string, sz = 96) => (e ? <Img src={staticFile(`emoji-ios/${e}.png`)} style={{width: sz, height: sz, marginBottom: 6, transform: `scale(${0.6 + 0.4 * k})`}} /> : null);
+  switch (kind) {
+    case 'top': return <div key={i} style={{...center, top: 250}}><span style={italic(54, A_YEL)}>*{text}*</span></div>;
+    case 'name': return <div key={i} style={{...center, top: 230, transform: `translateY(${(1 - k) * -30}px)`}}><span style={italic(64, A_YEL)}>TREVOR LAWRENCE</span>
+      <svg width={70} height={44} style={{marginTop: 6}}><polygon points="0,0 70,0 35,40" fill={A_RED} stroke="#5a0000" strokeWidth={3} /></svg></div>;
+    case 'think': return <div key={i} style={{...center, top: 190}}>{em('1f914')}<span style={italic(60, A_RED)}>*THINKING*</span></div>;
+    case 'q': return <div key={i} style={{...center, top: 190}}>{em(emoji ?? '1f633')}<span style={italic(70, A_RED)}>???</span></div>;
+    case 'label': return <div key={i} style={{...center, top: 200}}>{em(emoji)}<span style={italic(58, A_RED)}>*{text}*</span></div>;
+    case 'end': return <div key={i} style={{...center, top: 840}}>{em(emoji, 120)}<span style={italic(68, A_RED)}>*{text}*</span></div>;
+    case 'circle': {
+      const len = 2 * Math.PI * 270, p = Math.min(1, (o - at) / 350);
+      return <svg key={i} width={1080} height={1920} style={{position: 'absolute', inset: 0, opacity: out}}>
+        <ellipse cx={540} cy={800} rx={270} ry={300} fill="none" stroke={A_RED} strokeWidth={14} strokeDasharray={len * 1.1} strokeDashoffset={len * 1.1 * (1 - p)}
+          style={{filter: 'drop-shadow(0 0 10px rgba(255,0,0,.6))'}} transform="rotate(-90 540 800)" /></svg>;
+    }
+    default: return null;
+  }
+})}{o > total - 500 && <AbsoluteFill style={{background: '#000', opacity: (o - total + 500) / 500 * 0.85}} />}</>;
+
+const R47 = ({s, v, ann}: {s: Spec; v: Var; ann: Ann[]}) => {
+  const frame = useCurrentFrame();
+  const o = (frame / FPS) * 1000;
+  const m = s.meta!, rv = m.rv;
+  const st = s.shots.reduce((a, [t]) => (o >= t ? t : a), 0);
+  const punchOn = (s.punch ?? []).find((t) => o >= t && o < t + 750);
+  const cam: CamCfg = {src: s.src, tl: s.tl, track: s.track, grade: 'contrast(1.04) saturate(1.12) brightness(1.04)', box: [1080, 1920], baseH: 760, faceY: 0.4,
+    wideX: s.wideXAt ? () => s.wideXAt!(o) : s.wideX, who: () => shotAt(s.shots, o),
+    zoom: () => (1 + 0.06 * ease(o, st, 3500, (x) => x)) * (punchOn !== undefined ? (o < punchOn + 550 ? 1.12 : 1 + 0.12 * (1 - (o - punchOn - 550) / 200)) : 1)};
+  const sorted = [...s.words].sort((p, q) => p.at - q.at);
+  const people = (v.people ?? []).flatMap(([re, file]) => { const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, ''))); return w && !(v.cast ?? []).includes(file) ? [{at: w.at, file}] : []; });
+  const fx = [...(s.fx ?? [])].filter((q) => !m.memes.some((mm) => mm.at === q.at) || ['cha-ching', 'ding-2', 'error', 'meme-fahh', 'gasp'].includes(q.file));
+  for (let j = fx.length - 1; j >= 0; j--) if (fx[j].file === 'error' || fx[j].file === 'gasp') fx[j] = sfx('meme-fahh', fx[j].at, 0.38, 1400);
+  const annFx = ann.flatMap(([kind, at]) => kind === 'name' ? [sfx('jorho-pop', at, 0.35)] : kind === 'think' ? [sfx('jeopardy-think', at, 0.25, 1300)] : kind === 'q' ? [sfx('vine-boom', at, 0.32)]
+    : kind === 'circle' ? [sfx('jorho-swish', at, 0.4)] : kind === 'end' ? [sfx('spongebob-boowomp', at, 0.35)] : []);
+  const songG = Math.pow(10, (BED_LUFS[(v36Music as Record<string, {bed: number}>)[VKEY.get(s) ?? 'pb']?.bed ?? 1] - SONG_LUFS[v.song]) / 20);
+  const songFrom = v.drop !== undefined && rv !== undefined ? Math.max(0, v.drop * 1000 - rv) : (v.from ?? 0) * 1000;
+  const castOn = (v.cast?.length ?? 0) > 0;
+  return <AbsoluteFill style={{background: '#000'}}>
+    <AbsoluteFill style={{filter: strobe(o, s.strobes) || undefined}}><Cam c={cam} o={o} /></AbsoluteFill>
+    {/* soft glow + dark edges, like the reference grade */}
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse 75% 60% at 50% 42%, rgba(255,240,255,.10), transparent 60%)', mixBlendMode: 'screen'}} />
+    <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(10,0,20,.55) 100%)'}} />
+    {rv !== undefined && o >= rv - m.rise && o < rv + 120 && <AbsoluteFill style={{background: `radial-gradient(ellipse 60% 45% at 50% 40%, transparent ${40 - 20 * Math.min(1, (o - rv + m.rise) / m.rise)}%, rgba(0,0,0,${0.8 * Math.min(1, (o - rv + m.rise) / m.rise)}) 100%)`}} />}
+    {m.tl0 > 0 && o < m.tl0 && <AbsoluteFill style={{background: A_RED, opacity: 0.6, mixBlendMode: 'multiply'}} />}
+    {m.tl0 > 0 && o >= m.tl0 && o < m.tl0 + 450 && <AbsoluteFill style={{background: 'repeating-linear-gradient(0deg, rgba(255,255,255,.1) 0 3px, transparent 3px 9px)', opacity: 1 - (o - m.tl0) / 450}} />}
+    {castOn && <div style={{position: 'absolute', left: 0, top: 1920 - 1077, width: 1080, height: 1077, overflow: 'hidden'}}><Rise o={o} at={(ann.find((a) => a[0] === 'circle')?.[1] ?? 2500) + 900} dur={1800} files={v.cast!} side={0} /></div>}
+    {people.map((p, j) => <div key={j} style={{position: 'absolute', left: 0, top: 1920 - 1077, width: 1080, height: 1077, overflow: 'hidden'}}><Rise o={o} at={p.at} dur={1800} files={[p.file]} side={j + 1} /></div>)}
+    {o >= m.tl0 && <Tints o={o} list={s.tints} />}
+    <AnnLayer o={o} list={ann} total={s.tl.total} />
+    <BuildCaps o={o} words={s.words} />
+    <SpeechTrack src={s.src} tl={s.tl} />
+    <Music file={`${v.song}.mp3`} songFrom={songFrom} level={(t) => (s.musicLevel ? s.musicLevel(t) : s.music.level) * songG * Math.min(1, (s.tl.total - t) / 400)} />
+    <SfxTrack list={[...s.strobes.map((t) => sfx('jorho-flash', t, 0.6)), ...s.swish.map((t) => sfx('jorho-swish', t, 0.4)), ...fx, ...annFx, ...people.map((p) => sfx('jorho-swish', p.at, 0.4))]} />
+  </AbsoluteFill>;
+};
+// annotation scripts (seconds, old timeline: remapped through the dead-air trim and shifted past the cold open)
+type A47 = {top: string; end: [string, string]; a: [Ann[0], number, number?, string?, string?][]};
+const A47S: Record<string, A47> = {
+  V41Presnap: {top: 'WAIT FOR HIS ANSWER', end: ['EVEN TLAW', '1f62d'], a: [['name', 6.5, 8.0], ['think', 8.0, 9.1], ['circle', 9.1, 10.6], ['q', 15.4, 16.6]]},
+  V41Ant: {top: 'WAIT FOR THE ROAST', end: ['NO DISRESPECT', '1f480'], a: [['name', 0.2, 1.8], ['circle', 4.0, 5.4], ['label', 13.2, 14.6, 'PEYTON MANNING??', '1f633']]},
+  V41Golf: {top: 'HIS DREAM FOURSOME', end: ['THE GOAT', '1f410'], a: [['name', 2.8, 3.5], ['think', 3.5, 5.4], ['label', 6.8, 8.0, 'JESUS??', '1f62d'], ['circle', 11.2, 12.6]]},
+  V41Fans: {top: 'WATCH HIS REACTION', end: ['WE NEED MORE JAX FANS', '1f602'], a: [['name', 3.6, 5.2], ['q', 11.1, 12.3], ['circle', 13.5, 14.9]]},
+  V41Coen: {top: 'WAIT FOR HIS ANSWER', end: ['LIAM COEN', '1f525'], a: [['think', 8.0, 9.7], ['name', 9.8, 10.5], ['circle', 10.6, 12.0], ['label', 15.9, 17.2, 'DIFFERENT', '1f4af']]},
+  V41Ticket: {top: 'WATCH HIS FACE', end: ['HIS OWN TICKET', '1f62d'], a: [['name', 9.4, 10.6], ['circle', 12.6, 13.9], ['q', 14.0, 15.0]]},
+  V41Slab: {top: 'WAIT FOR IT', end: ['FOR HIM', '1f62d'], a: [['label', 10.8, 12.0, "TIGER'S SHIRT??", '1f633'], ['circle', 15.4, 16.8], ['q', 12.9, 13.9]]},
+  V41Josh: {top: 'READ THE NAME', end: ['WRONG JOSH', '1f62d'], a: [['q', 10.2, 11.4], ['circle', 13.5, 15.0]]},
+  V41Lair: {top: 'WAIT FOR THE END', end: ['COLTS??', '1f480'], a: [['name', 1.1, 2.0], ['think', 9.0, 10.5], ['q', 16.3, 17.0], ['circle', 17.1, 17.4]]},
+  V41Rogers: {top: 'SUPERFAN BEEF', end: ['WHO WINS', '1f94a'], a: [['name', 3.8, 4.9], ['label', 8.2, 9.3, 'PHILLY??', '1f633'], ['circle', 14.6, 16.0]]},
+  V41Celly: {top: 'WAIT FOR THE CELLY', end: ['PSA 10', '1f602'], a: [['name', 1.5, 2.4], ['think', 6.4, 7.6], ['circle', 15.4, 16.6]]},
+  V41Packs: {top: 'WATCH HIS FACE', end: ['ONLY TLAW', '1f480'], a: [['name', 12.6, 13.2], ['q', 13.3, 14.5], ['circle', 16.4, 16.8]]},
+  V41Nt: {top: 'WAIT FOR THE PRICE', end: ['NOW $200', '1f62d'], a: [['circle', 7.1, 8.4], ['label', 13.0, 14.0, '$20,000', '1f4b0'], ['q', 15.6, 16.8]]},
+  V41Enter: {top: 'ALL HAIL THE KING', end: ['THE KING', '1f451'], a: [['name', 7.0, 8.6], ['circle', 9.8, 11.2]]},
+  V41Redeem: {top: 'WAIT FOR IT', end: ['MOST EXPENSIVE', '1f62d'], a: [['q', 2.9, 4.0], ['think', 9.6, 11.0], ['circle', 15.0, 16.2]]},
+  V41Peyton: {top: 'WHO TEXTS HIM??', end: ['PEYTON MANNING', '1f62d'], a: [['label', 0.7, 2.0, 'PEYTON MANNING', '1f633'], ['name', 2.7, 3.8], ['circle', 9.7, 11.0], ['q', 12.9, 13.9]]},
+};
+export const V47: [string, Spec, Var, Ann[]][] = V46.map(([id, , v]) => {
+  const key = id.replace('V46', 'V41'), k = V41_CFG.find(([x]) => x === key)![1], A = A47S[key];
+  const t = tightKeep(k.base, k.c.keep, k.c.reveal);
+  const sp = v36(k.base, {...k.c, keep: t.keep, reveal: k.c.reveal !== undefined ? t.remap(k.c.reveal) : undefined, clean: true, tease: 'payoff', memeSeed: k.seed, memeFirst: k.first});
+  VKEY.set(sp, k.c.key as string);
+  const tl0 = sp.meta!.tl0, T = sp.tl.total;
+  const ann: Ann[] = [['top', 0, tl0 + 300, A.top], ...A.a.map(([kind, a, b, x, e]) => [kind, t.remap(a * 1000) + tl0, t.remap((b ?? a + 1.3) * 1000) + tl0, x, e] as Ann),
+    ['end', T - 1700, T, A.end[0], A.end[1]]];
+  return [id.replace('V46', 'V47'), sp, v, ann];
+});
+export const V47_COMPS: [string, () => JSX.Element, number][] = V47.map(([id, s, v, a]) => [id, () => <R47 s={s} v={v} ann={a} />, s.tl.total]);
