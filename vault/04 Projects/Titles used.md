@@ -333,7 +333,7 @@
 - why do fans hate waiting on his autograph 😭 (v45 redeem)
 
 ## v51 — NBA GOAT variants (2026-12-05)
-- GoatA: his nba goat is not who u think 😭
+- GoatA: rate tlaw's nba goat pick 1-10 😭
 - GoatB: asked tlaw his nba goat… he wasn't joking 💀
 - GoatC: not kd. not giannis. not jokic. 😭
 - GoatD: the whole table went silent after this 💀

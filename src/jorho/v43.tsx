@@ -516,7 +516,7 @@ export const V48_COMPS: [string, () => JSX.Element, number][] = V47.map(([id, s,
 // same clip, so every version changes the hook (opening), title, song, memes, people pop-ups; Neck look + speaker framing
 type G51 = {open: Open; q?: string; title: string; emojis: string[]; memes: [number, string][]; song: string; drop: number; cast?: string[]; people?: [RegExp, string][]};
 const G51: Record<string, G51> = {
-  GoatA: {open: 'tease', title: 'his nba goat is *not* who _u think_', emojis: ['1f62d', '1f480'], memes: [[11000, 'disastergirl']], song: 'metamorphosis-interworld', drop: 15.25,
+  GoatA: {open: 'tease', title: "rate *tlaw's* nba goat pick _1-10_", emojis: ['1f62d', '1f480'], memes: [[11000, 'disastergirl']], song: 'metamorphosis-interworld', drop: 15.25,
     people: [[/dova$/i, 'cutouts/delly1.png']]},
   GoatB: {open: 'question', q: "WHO'S HIS NBA GOAT??", title: 'asked *tlaw* his nba goat… he _wasn\'t joking_', emojis: ['1f480'], memes: [[3300, 'sleepingshaq'], [11200, 'charlie']],
     song: 'automotivo-bibi-fogosa', drop: 14.0},
