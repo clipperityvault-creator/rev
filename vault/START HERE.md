@@ -143,3 +143,9 @@ Edit podcast/streamer clips into viral vertical Shorts in a **meme / brainrot cl
 - **Framing (user 2026-12-05): don't stay on Trevor only.** V48 'fit both': a 1080x1260 window (blurred fill above/below) centred between Trevor and whoever sits next to him (tracked faces, smoothed ±1 s), so both are always in frame; the red circle follows Trevor's real face.
 
 - 2026-12-05: Neck look (white top/bottom, title only, no bottom bar) + opening animations + camera cuts to the side that's talking (Trevor always in shot). NBA GOAT variants: every version gets its own hook, title, song, memes and people photos — never reuse a pop-up; post them days apart, mixed with other clips.
+
+- 2026-12-05 (user refs: BBreaks Goat edit + NT "$20,000 card" edit) — CURRENT STYLE = black top/bottom:
+  Title Case white title with green (good/money) and red (bad) words + one emoji; small one-word lowercase captions (white/green/yellow);
+  camera = close-up of whoever talks (two-shot for group moments); mystery cold open (name bleeped, mouth pixelated, silhouette, reaction, white flash, rewind);
+  keep the thinking pause (suspense, clock tick); player collage stays up until the answer; memes + cutaways go FULL-FRAME with a white flash;
+  punchier grade; background music sped up (nightcore 1.2x, *-su.mp3).
