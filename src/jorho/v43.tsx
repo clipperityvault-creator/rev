@@ -37,13 +37,19 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   koala: {img: 'koala.jpg', sfx: 'gasp', vol: 0.4, ms: 1200}, kombucha: {img: 'kombucha.jpg', sfx: 'bruh', vol: 0.4, ms: 1200},
   patrick2: {img: 'patrick2.jpg', sfx: 'anime-wow', vol: 0.32, ms: 1300}, scottno: {img: 'scottno.jpg', sfx: 'oh-hell-nah', vol: 0.35, ms: 1300},
   steve: {img: 'steve.jpg', sfx: 'meme-impact', vol: 0.35, ms: 1300}, tiredsponge: {img: 'tiredsponge.jpg', sfx: 'meme-violin', vol: 0.3, ms: 1600},
+  // v51 (nba goat variants) — never used before
+  disastergirl: {img: 'disastergirl.jpg', sfx: 'bass-boosted-vine-boom', vol: 0.28, ms: 1300}, charlie: {img: 'charlie.jpg', sfx: 'meme-dundun', vol: 0.35, ms: 1400},
+  fry: {img: 'fry.jpg', sfx: 'bruh', vol: 0.4, ms: 1300}, thisisfine: {img: 'thisisfine.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
+  mockingsponge: {img: 'mockingsponge.jpg', sfx: 'record-scratch', vol: 0.35, ms: 1200}, pawnstars: {img: 'pawnstars.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
+  sleepingshaq: {img: 'sleepingshaq.jpg', sfx: 'spongebob-boowomp', vol: 0.4, ms: 1300}, wheremonkey: {img: 'wheremonkey.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
 };
 
 // songs: loudness measured (first 60 s, LUFS) so every bed sits where the reference bed sat (~15 dB under the voices)
 const SONG_LUFS: Record<string, number> = {'montagem-pegadora': -4.7, 'funk-abnormal': -6.3, eclipser: -4.0, 'acido-iii': -7.9, 'amor-na-praia': -4.0, 'vem-pere-reka': -9.2,
   'funk-do-balkan': -6.5, 'tipo-insta-buzeira': -4.1, 'montagem-uranium': -3.5, 'funk-sigilo': -16.2, versatile: -9.6, 'tak-tak': -9.2, 'blue-yung-kai': -12.5,
   'lose-you-adturnup': -9.4, 'midnight-club': -13.2, 'joyful-chess-slowed': -9.9, 'interstellar-piano': -13.5, 'du-bist-full': -9.4, 'experience-einaudi': -14.6, 'montagem-alquimia': -5.4,
-  sahara: -6.5, 'murder-in-my-mind': -3.8, 'close-eyes': -9.9, rapture: -7.1, 'scary-garry': -4.6, 'neon-blade': -5.1, 'why-not': -3.7, rave: -5.7, 'gigachad-theme': -8.2, 'lost-soul-down': -7.5};
+  sahara: -6.5, 'murder-in-my-mind': -3.8, 'close-eyes': -9.9, rapture: -7.1, 'scary-garry': -4.6, 'neon-blade': -5.1, 'why-not': -3.7, rave: -5.7, 'gigachad-theme': -8.2, 'lost-soul-down': -7.5,
+  'metamorphosis-interworld': -5.5, 'automotivo-bibi-fogosa': -7.1, 'funk-infernal': -4.3, 'montagem-coma': -6.3, 'shadow-lady-phonk': -6.9, 'sleepwalker-akiaura': -8.6};
 const BED_LUFS = [0, -19.5, -20.1, -21.5, -21.4];
 
 const VARS: Record<string, Var> = {
@@ -505,3 +511,32 @@ export const V47_COMPS: [string, () => JSX.Element, number][] = V47.map(([id, s,
 
 // v48 = v47 annotations with the 'fit both' framing (Trevor + whoever sits next to him, both always in frame)
 export const V48_COMPS: [string, () => JSX.Element, number][] = V47.map(([id, s, v, a]) => [id.replace('V47', 'V48'), () => <R47 s={s} v={v} ann={a} fit />, s.tl.total]);
+
+// ---- v51 (user 2026-12-05): many different NBA GOAT edits, high virality, no pop-up ever repeated ----
+// same clip, so every version changes the hook (opening), title, song, memes, people pop-ups; Neck look + speaker framing
+type G51 = {open: Open; q?: string; title: string; emojis: string[]; memes: [number, string][]; song: string; drop: number; cast?: string[]; people?: [RegExp, string][]};
+const G51: Record<string, G51> = {
+  GoatA: {open: 'tease', title: 'his nba goat is *not* who _u think_', emojis: ['1f62d', '1f480'], memes: [[11000, 'disastergirl']], song: 'metamorphosis-interworld', drop: 15.25,
+    people: [[/dova$/i, 'cutouts/delly1.png']]},
+  GoatB: {open: 'question', q: "WHO'S HIS NBA GOAT??", title: 'asked *tlaw* his nba goat… he _wasn\'t joking_', emojis: ['1f480'], memes: [[3300, 'sleepingshaq'], [11200, 'charlie']],
+    song: 'automotivo-bibi-fogosa', drop: 14.0},
+  GoatC: {open: 'cast', cast: ['people/durant_espn.png', 'people/giannis_espn.png', 'people/jokic_espn.png', 'people/kawhi_espn.png'], title: 'not *kd*. not *giannis*. not _jokic_.',
+    emojis: ['1f62d'], memes: [[11300, 'fry']], song: 'funk-infernal', drop: 16.5},
+  GoatD: {open: 'zoom', title: 'the whole table went _silent_ after this', emojis: ['1f480'], memes: [[15200, 'thisisfine']], song: 'montagem-coma', drop: 9.0,
+    people: [[/^goat$/i, 'people/lebron2_espn.png']]},
+  GoatE: {open: 'glitch', title: 'this nba goat take is actually _illegal_', emojis: ['1f62d', '1f940'], memes: [[11300, 'mockingsponge']], song: 'shadow-lady-phonk', drop: 88.25,
+    people: [[/^player$/i, 'people/wemby_espn.png']]},
+  GoatF: {open: 'flash', title: 'bro picked a *bench guy* over _mj and bron_', emojis: ['1f62d'], memes: [[11100, 'pawnstars'], [15300, 'wheremonkey']], song: 'sleepwalker-akiaura', drop: 47.75,
+    people: [[/^NBA$/i, 'people/kyrie_espn.png']]},
+};
+export const V51: [string, Spec, Var][] = Object.entries(G51).map(([id, g]) => {
+  const k = V41_CFG.find(([x]) => x === 'V41Goat')![1], base = VARS.V41Goat;
+  const t = tightKeep(k.base, k.c.keep, k.c.reveal);
+  const v: Var = {...base, open: g.open, q: g.q, cast: g.cast, people: g.people ?? [], openMeme: undefined, vfx: ['shakePunch'], meme: 'plain', cap: 'lilita', white: true,
+    title: [g.title, g.emojis[0]], emojis: g.emojis, memeAt: g.memes.map(([at, m]) => [t.remap(at), m] as [number, string]), capEmoji: CAP_EMO, song: g.song, drop: g.drop, from: 0};
+  const sp = v36(k.base, {...k.c, keep: t.keep, reveal: k.c.reveal !== undefined ? t.remap(k.c.reveal) : undefined, clean: true,
+    tease: g.open === 'tease' ? 'payoff' : undefined, memeSeed: k.seed, memeFirst: k.first});
+  VKEY.set(sp, k.c.key as string);
+  return [`V51${id}`, sp, v];
+});
+export const V51_COMPS: [string, () => JSX.Element, number][] = V51.map(([id, s, v]) => [id, () => <Ed s={s} v={v} both spk="Goat" />, s.tl.total]);
