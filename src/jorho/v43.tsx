@@ -149,14 +149,24 @@ const LilitaCaps = ({o, words, y, emo}: {o: number; words: Word[]; y: number; em
 const BigMeme = ({o, at, to, img}: {o: number; at: number; to: number; img: string}) => (o < at || o >= to ? null
   : <div style={{position: 'absolute', left: 90, right: 90, top: 150, bottom: 150, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
       <Img src={staticFile(`memes/${img}`)} style={{width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 0 0 #222) drop-shadow(0 10px 24px rgba(0,0,0,.45))'}} /></div>);
-const Ed = ({s, v}: {s: Spec; v: Var}) => {
+// centre between Trevor (M) and the nearest other tracked face, smoothed over ±1 s (user: "show who is talking or fit both")
+const pairXOf = (track: unknown, src: number) => {
+  const tr = track as {stepMs: number; fromMs: number; L?: number[][]; M?: number[][]; R?: number[][]};
+  const at = (seat: 'L' | 'M' | 'R', t: number) => { const a = tr[seat]; if (!a?.length) return undefined; return a[Math.max(0, Math.min(a.length - 1, Math.round((t - tr.fromMs) / tr.stepMs)))]; };
+  let n = 0, sx = 0;
+  for (let d = -1000; d <= 1000; d += 200) { const t = src + d, M = at('M', t); if (!M) continue;
+    const nb = (['L', 'R'] as const).map((k) => at(k, t)).filter((f): f is number[] => !!f && f[2] > 20).sort((p, q) => Math.abs(p[0] - M[0]) - Math.abs(q[0] - M[0]))[0];
+    sx += nb && Math.abs(nb[0] - M[0]) < 900 ? (M[0] + nb[0]) / 2 : M[0]; n++; }
+  return n ? sx / n : 960;
+};
+const Ed = ({s, v, both}: {s: Spec; v: Var; both?: boolean}) => {
   const frame = useCurrentFrame();
   const o = (frame / FPS) * 1000;
   const m = s.meta!, rv = m.rv, has = (x: Vfx) => v.vfx.includes(x);
   const st = s.shots.reduce((a, [t]) => (o >= t ? t : a), 0);
   const punchOn = (s.punch ?? []).find((t) => o >= t && o < t + 750);
   const cam: CamCfg = {src: s.src, tl: s.tl, track: s.track, grade: 'contrast(1.06) saturate(1.05)', box: [BW, BH], baseH: 640, faceY: 0.42,
-    wideX: s.wideXAt ? () => s.wideXAt!(o) : s.wideX, who: () => shotAt(s.shots, o),
+    wideX: both ? (src: number) => pairXOf(s.track, src) : s.wideXAt ? () => s.wideXAt!(o) : s.wideX, who: both ? () => 'W' : () => shotAt(s.shots, o),
     zoom: () => (1 + 0.07 * ease(o, st, 3500, (x) => x)) * (punchOn !== undefined ? (o < punchOn + 550 ? 1.13 : 1 + 0.13 * (1 - (o - punchOn - 550) / 200)) : 1)};
   const cuts = s.shots.filter(([, w], j) => j > 0 && w !== s.shots[j - 1][1]).map(([t]) => t);
   // ---- VFX package ----
@@ -344,6 +354,8 @@ export const V46: [string, Spec, Var][] = V41_CFG.filter(([id]) => CTA46[id]).ma
   return [id.replace('V41', 'V46'), sp, v];
 });
 export const V46_COMPS: [string, () => JSX.Element, number][] = V46.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
+// V49 (user 2026-12-05): back to the white top/bottom V46 look, but the camera always holds Trevor + whoever he's talking to
+export const V49_COMPS: [string, () => JSX.Element, number][] = V46.map(([id, s, v]) => [id.replace('V46', 'V49'), () => <Ed s={s} v={v} both />, s.tl.total]);
 export const V43_COMPS: [string, () => JSX.Element, number][] = V43.map(([id, s, v]) => [id, () => <Ed s={s} v={v} />, s.tl.total]);
 void GREEN; void RED;
 export type {Word};
@@ -409,16 +421,9 @@ const R47 = ({s, v, ann, fit}: {s: Spec; v: Var; ann: Ann[]; fit?: boolean}) => 
   const punchOn = (s.punch ?? []).find((t) => o >= t && o < t + 750);
   // fit mode (user 2026-12-05: "not only on tlaw — show who is talking or fit them both"): a 1080x1260 window that
   // always holds Trevor AND the person next to him (centre = midpoint of their tracked faces, smoothed over ±1 s)
+  const pairX = (src: number) => pairXOf(s.track, src);
   const tr = s.track as unknown as {stepMs: number; fromMs: number; L?: number[][]; M?: number[][]; R?: number[][]};
   const faceAtSrc = (seat: 'L' | 'M' | 'R', src: number) => { const a = tr[seat]; if (!a?.length) return undefined; return a[Math.max(0, Math.min(a.length - 1, Math.round((src - tr.fromMs) / tr.stepMs)))]; };
-  const pairX = (src: number) => {
-    let n = 0, sx = 0;
-    for (let d = -1000; d <= 1000; d += 200) { const t = src + d, M = faceAtSrc('M', t); if (!M) continue;
-      const others = (['L', 'R'] as const).map((k) => faceAtSrc(k, t)).filter((f): f is number[] => !!f && f[2] > 20);
-      const nb = others.sort((p, q) => Math.abs(p[0] - M[0]) - Math.abs(q[0] - M[0]))[0];
-      sx += nb && Math.abs(nb[0] - M[0]) < 900 ? (M[0] + nb[0]) / 2 : M[0]; n++; }
-    return n ? sx / n : 960;
-  };
   const FB = {x: 0, y: 330, w: 1080, h: 1260};
   const cam: CamCfg = fit ? {src: s.src, tl: s.tl, track: s.track, grade: 'contrast(1.04) saturate(1.12) brightness(1.04)', box: [FB.w, FB.h], baseH: 1080, faceY: 0.42,
     wideX: (src: number) => pairX(src), who: () => 'W',
