@@ -24,7 +24,9 @@ type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number
   // v45 white style (user ref @backyardbreaksteam): white top/bottom, black caps title with *outlined* and _orange_ words + emojis, big centered memes
   white?: boolean; emojis?: string[]; capEmoji?: [RegExp, string][];
   // v46: bottom white bar — 'wait for it' line before the reveal, a comment question after it
-  wait?: [string, string]; cta?: [string, string]};
+  wait?: [string, string]; cta?: [string, string];
+  // v52: a collage of players rising in on the first word matching re (different players every video)
+  collage?: [RegExp, string[]]};
 // fresh memes for v44 (never used in an earlier batch); each keeps its own sound
 const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: number}> = {
   nick: {img: 'nick.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, leopoint: {img: 'leopoint.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
@@ -201,7 +203,8 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
   const memes = v.memeAt ? v.memeAt.map(([at, k]) => ({at: at + m.tl0, img: NEW_MEMES[k].img, ms: NEW_MEMES[k].ms})) : m.memes.filter((q) => !om || MEME_KEY_OF_IMG[q.img] !== om.key);
   // people: first mention only, never a photo already shown in the opening collage
   const sorted = [...s.words].sort((p, q) => p.at - q.at);
-  const people = (v.people ?? []).flatMap(([re, file]) => { const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, ''))); return w && !(v.cast ?? []).includes(file) && !(castOn && w.at < castDur) ? [{at: w.at, file}] : []; });
+  const people = (v.people ?? []).flatMap(([re, file]) => { const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, ''))); return w && !(v.cast ?? []).includes(file) && !(castOn && w.at < castDur) ? [{at: w.at, files: [file]}] : []; });
+  if (v.collage) { const [re, files] = v.collage; const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, '')) && !(castOn && x.at < castDur)); if (w) people.push({at: w.at, files}); }
   const leak = has('leak') ? [...cuts, ...s.tints.map(([t]) => t)].find((t) => o >= t && o < t + 520) : undefined;
   // which memes the v36 planner already put in s.fx: drop the sound of a meme we removed (openMeme duplicate)
   const removed = new Set(v.memeAt ? m.memes.map((q) => q.at) : m.memes.filter((q) => !memes.includes(q)).map((q) => q.at));
@@ -254,7 +257,7 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
     {m.money !== undefined && !v.white && <Rain o={o} at={m.money} to={m.money + 1600} code="1f4b5" n={14} />}
     {memes.map((q, j) => v.white ? <BigMeme key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} /> : <MemeBox key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} left={j % 2 === 0} style={v.meme} />)}
     {castOn ? <Rise o={o} at={0} dur={castDur} files={v.cast!} side={0} /> : null}
-    {people.map((p, j) => <Rise key={`p${j}`} o={o} at={p.at} dur={1900} files={[p.file]} side={j + 1} />)}
+    {people.map((p, j) => <Rise key={`p${j}`} o={o} at={p.at} dur={p.files.length > 1 ? 2200 : 1900} files={p.files} side={j + 1} />)}
     {om && o < 950 && <AbsoluteFill style={{background: '#000', opacity: o > 800 ? 1 - (o - 800) / 150 : 1}}>
       <Img src={staticFile(`memes/${om.img}`)} style={{width: '100%', height: '100%', objectFit: 'contain', transform: `scale(${0.9 + 0.1 * pop(o, 0)})`}} /></AbsoluteFill>}
     {v.open === 'question' && o < 1700 && <div style={{position: 'absolute', left: 40, right: 40, top: 380, textAlign: 'center', transform: `scale(${pop(o, 150)})`, opacity: o > 1500 ? 1 - (o - 1500) / 200 : 1,
@@ -514,29 +517,27 @@ export const V48_COMPS: [string, () => JSX.Element, number][] = V47.map(([id, s,
 
 // ---- v51 (user 2026-12-05): many different NBA GOAT edits, high virality, no pop-up ever repeated ----
 // same clip, so every version changes the hook (opening), title, song, memes, people pop-ups; Neck look + speaker framing
-type G51 = {open: Open; q?: string; title: string; emojis: string[]; memes: [number, string][]; song: string; drop: number; cast?: string[]; people?: [RegExp, string][]};
+type G51 = {open: Open; q?: string; title: string; emojis: string[]; memes: [number, string][]; song: string; drop: number; cast?: string[]; people?: [RegExp, string][]; collage?: [RegExp, string[]]};
 const G51: Record<string, G51> = {
-  GoatA: {open: 'tease', title: "rate *tlaw's* nba goat pick _1-10_", emojis: ['1f62d', '1f480'], memes: [[11000, 'disastergirl']], song: 'metamorphosis-interworld', drop: 15.25,
+  GoatA: {open: 'tease', title: "rate *tlaw's* nba goat pick _1-10_", emojis: ['1f62d', '1f480'], memes: [[11000, 'disastergirl']], song: 'metamorphosis-interworld', drop: 15.25, collage: [/^goat$/i, ['luka', 'tatum', 'sga', 'edwards']],
     people: [[/dova$/i, 'cutouts/delly1.png']]},
   GoatB: {open: 'question', q: "WHO'S HIS NBA GOAT??", title: 'asked *tlaw* his nba goat… he _wasn\'t joking_', emojis: ['1f480'], memes: [[3300, 'sleepingshaq'], [11200, 'charlie']],
-    song: 'automotivo-bibi-fogosa', drop: 14.0},
+    song: 'automotivo-bibi-fogosa', drop: 14.0, collage: [/^goat$/i, ['embiid', 'harden', 'westbrook', 'butler']]},
   GoatC: {open: 'cast', cast: ['people/durant_espn.png', 'people/giannis_espn.png', 'people/jokic_espn.png', 'people/kawhi_espn.png'], title: 'not *kd*. not *giannis*. not _jokic_.',
     emojis: ['1f62d'], memes: [[11300, 'fry']], song: 'funk-infernal', drop: 16.5},
-  GoatD: {open: 'zoom', title: 'the whole table went _silent_ after this', emojis: ['1f480'], memes: [[15200, 'thisisfine']], song: 'montagem-coma', drop: 9.0,
-    people: [[/^goat$/i, 'people/lebron2_espn.png']]},
-  GoatE: {open: 'glitch', title: 'this nba goat take is actually _illegal_', emojis: ['1f62d', '1f940'], memes: [[11300, 'mockingsponge']], song: 'shadow-lady-phonk', drop: 88.25,
-    people: [[/^player$/i, 'people/wemby_espn.png']]},
-  GoatF: {open: 'flash', title: 'bro picked a *bench guy* over _mj and bron_', emojis: ['1f62d'], memes: [[11100, 'pawnstars'], [15300, 'wheremonkey']], song: 'sleepwalker-akiaura', drop: 47.75,
-    people: [[/^NBA$/i, 'people/kyrie_espn.png']]},
+  GoatD: {open: 'zoom', title: 'the whole table went _silent_ after this', emojis: ['1f480'], memes: [[15200, 'thisisfine']], song: 'montagem-coma', drop: 9.0, collage: [/^goat$/i, ['lebron2', 'wade', 'dirk', 'garnett']]},
+  GoatE: {open: 'glitch', title: 'this nba goat take is actually _illegal_', emojis: ['1f62d', '1f940'], memes: [[11300, 'mockingsponge']], song: 'shadow-lady-phonk', drop: 88.25, collage: [/^goat$/i, ['wemby', 'morant', 'booker', 'zion']]},
+  GoatF: {open: 'flash', title: 'bro picked a *bench guy* over _mj and bron_', emojis: ['1f62d'], memes: [[11100, 'pawnstars'], [15300, 'wheremonkey']], song: 'sleepwalker-akiaura', drop: 47.75, collage: [/^goat$/i, ['kyrie', 'lillard', 'cp3', 'ad']]},
 };
 export const V51: [string, Spec, Var][] = Object.entries(G51).map(([id, g]) => {
   const k = V41_CFG.find(([x]) => x === 'V41Goat')![1], base = VARS.V41Goat;
   const t = tightKeep(k.base, k.c.keep, k.c.reveal);
   const v: Var = {...base, open: g.open, q: g.q, cast: g.cast, people: g.people ?? [], openMeme: undefined, vfx: ['shakePunch'], meme: 'plain', cap: 'lilita', white: true,
-    title: [g.title, g.emojis[0]], emojis: g.emojis, memeAt: g.memes.map(([at, m]) => [t.remap(at), m] as [number, string]), capEmoji: CAP_EMO, song: g.song, drop: g.drop, from: 0};
+    title: [g.title, g.emojis[0]], emojis: g.emojis, memeAt: g.memes.map(([at, m]) => [t.remap(at), m] as [number, string]), capEmoji: CAP_EMO, song: g.song, drop: g.drop, from: 0,
+    collage: g.collage && [g.collage[0], g.collage[1].map((n) => `people/${n}_espn.png`)]};
   const sp = v36(k.base, {...k.c, keep: t.keep, reveal: k.c.reveal !== undefined ? t.remap(k.c.reveal) : undefined, clean: true,
     tease: g.open === 'tease' ? 'payoff' : undefined, memeSeed: k.seed, memeFirst: k.first});
   VKEY.set(sp, k.c.key as string);
-  return [`V51${id}`, sp, v];
+  return [`V52${id}`, sp, v];
 });
-export const V51_COMPS: [string, () => JSX.Element, number][] = V51.map(([id, s, v]) => [id, () => <Ed s={s} v={v} both spk="Goat" />, s.tl.total]);
+export const V52_COMPS: [string, () => JSX.Element, number][] = V51.map(([id, s, v]) => [id, () => <Ed s={s} v={v} both spk="Goat" />, s.tl.total]);
