@@ -4,7 +4,7 @@
 //   · the VFX package  · a different famous song for every video (drop on the reveal, ~15 dB under the voices)
 import type {CSSProperties} from 'react';
 import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
-import {Cam, FPS, Music, SfxTrack, SpeechTrack, ease, pop, sfx, type CamCfg, type Seat} from '../e3/kit';
+import {Cam, FPS, Music, SfxTrack, SpeechTrack, camRect, ease, pop, sfx, type CamCfg, type Seat} from '../e3/kit';
 import {Frame, GREEN, OneWord, RED, Tints, strobe, type Word} from './kit';
 import {Rain} from './pod7';
 import {MONT} from '../e3/bars';
@@ -376,7 +376,7 @@ const BuildCaps = ({o, words}: {o: number; words: Word[]}) => {
 };
 const italic = (size: number, color: string): CSSProperties => ({fontFamily: 'Inter', fontWeight: 800, fontStyle: 'italic', fontSize: size, color, letterSpacing: 4, textTransform: 'uppercase',
   WebkitTextStroke: '7px #1a0d00', paintOrder: 'stroke fill', textShadow: '0 4px 0 #1a0d00', whiteSpace: 'nowrap'});
-const AnnLayer = ({o, list, total}: {o: number; list: Ann[]; total: number}) => <>{list.map(([kind, at, to0, text, emoji], i) => {
+const AnnLayer = ({o, list, total, face}: {o: number; list: Ann[]; total: number; face?: {x: number; y: number; r: number}}) => <>{list.map(([kind, at, to0, text, emoji], i) => {
   const to = to0 ?? at + 1300;
   if (o < at || o >= to) return null;
   const k = Math.min(1, (o - at) / 110), out = Math.min(1, (to - o) / 120);
@@ -391,22 +391,39 @@ const AnnLayer = ({o, list, total}: {o: number; list: Ann[]; total: number}) => 
     case 'label': return <div key={i} style={{...center, top: 200}}>{em(emoji)}<span style={italic(58, A_RED)}>*{text}*</span></div>;
     case 'end': return <div key={i} style={{...center, top: 840}}>{em(emoji, 120)}<span style={italic(68, A_RED)}>*{text}*</span></div>;
     case 'circle': {
-      const len = 2 * Math.PI * 270, p = Math.min(1, (o - at) / 350);
+      const fc = face ?? {x: 540, y: 800, r: 270};
+      const len = 2 * Math.PI * fc.r, p = Math.min(1, (o - at) / 350);
       return <svg key={i} width={1080} height={1920} style={{position: 'absolute', inset: 0, opacity: out}}>
-        <ellipse cx={540} cy={800} rx={270} ry={300} fill="none" stroke={A_RED} strokeWidth={14} strokeDasharray={len * 1.1} strokeDashoffset={len * 1.1 * (1 - p)}
-          style={{filter: 'drop-shadow(0 0 10px rgba(255,0,0,.6))'}} transform="rotate(-90 540 800)" /></svg>;
+        <ellipse cx={fc.x} cy={fc.y} rx={fc.r} ry={fc.r * 1.12} fill="none" stroke={A_RED} strokeWidth={12} strokeDasharray={len * 1.1} strokeDashoffset={len * 1.1 * (1 - p)}
+          style={{filter: 'drop-shadow(0 0 10px rgba(255,0,0,.6))'}} transform={`rotate(-90 ${fc.x} ${fc.y})`} /></svg>;
     }
     default: return null;
   }
 })}{o > total - 500 && <AbsoluteFill style={{background: '#000', opacity: (o - total + 500) / 500 * 0.85}} />}</>;
 
-const R47 = ({s, v, ann}: {s: Spec; v: Var; ann: Ann[]}) => {
+const R47 = ({s, v, ann, fit}: {s: Spec; v: Var; ann: Ann[]; fit?: boolean}) => {
   const frame = useCurrentFrame();
   const o = (frame / FPS) * 1000;
   const m = s.meta!, rv = m.rv;
   const st = s.shots.reduce((a, [t]) => (o >= t ? t : a), 0);
   const punchOn = (s.punch ?? []).find((t) => o >= t && o < t + 750);
-  const cam: CamCfg = {src: s.src, tl: s.tl, track: s.track, grade: 'contrast(1.04) saturate(1.12) brightness(1.04)', box: [1080, 1920], baseH: 760, faceY: 0.4,
+  // fit mode (user 2026-12-05: "not only on tlaw — show who is talking or fit them both"): a 1080x1260 window that
+  // always holds Trevor AND the person next to him (centre = midpoint of their tracked faces, smoothed over ±1 s)
+  const tr = s.track as unknown as {stepMs: number; fromMs: number; L?: number[][]; M?: number[][]; R?: number[][]};
+  const faceAtSrc = (seat: 'L' | 'M' | 'R', src: number) => { const a = tr[seat]; if (!a?.length) return undefined; return a[Math.max(0, Math.min(a.length - 1, Math.round((src - tr.fromMs) / tr.stepMs)))]; };
+  const pairX = (src: number) => {
+    let n = 0, sx = 0;
+    for (let d = -1000; d <= 1000; d += 200) { const t = src + d, M = faceAtSrc('M', t); if (!M) continue;
+      const others = (['L', 'R'] as const).map((k) => faceAtSrc(k, t)).filter((f): f is number[] => !!f && f[2] > 20);
+      const nb = others.sort((p, q) => Math.abs(p[0] - M[0]) - Math.abs(q[0] - M[0]))[0];
+      sx += nb && Math.abs(nb[0] - M[0]) < 900 ? (M[0] + nb[0]) / 2 : M[0]; n++; }
+    return n ? sx / n : 960;
+  };
+  const FB = {x: 0, y: 330, w: 1080, h: 1260};
+  const cam: CamCfg = fit ? {src: s.src, tl: s.tl, track: s.track, grade: 'contrast(1.04) saturate(1.12) brightness(1.04)', box: [FB.w, FB.h], baseH: 1080, faceY: 0.42,
+    wideX: (src: number) => pairX(src), who: () => 'W',
+    zoom: () => 1 + 0.05 * ease(o, st, 3500, (x) => x)}
+    : {src: s.src, tl: s.tl, track: s.track, grade: 'contrast(1.04) saturate(1.12) brightness(1.04)', box: [1080, 1920], baseH: 760, faceY: 0.4,
     wideX: s.wideXAt ? () => s.wideXAt!(o) : s.wideX, who: () => shotAt(s.shots, o),
     zoom: () => (1 + 0.06 * ease(o, st, 3500, (x) => x)) * (punchOn !== undefined ? (o < punchOn + 550 ? 1.12 : 1 + 0.12 * (1 - (o - punchOn - 550) / 200)) : 1)};
   const sorted = [...s.words].sort((p, q) => p.at - q.at);
@@ -418,8 +435,14 @@ const R47 = ({s, v, ann}: {s: Spec; v: Var; ann: Ann[]}) => {
   const songG = Math.pow(10, (BED_LUFS[(v36Music as Record<string, {bed: number}>)[VKEY.get(s) ?? 'pb']?.bed ?? 1] - SONG_LUFS[v.song]) / 20);
   const songFrom = v.drop !== undefined && rv !== undefined ? Math.max(0, v.drop * 1000 - rv) : (v.from ?? 0) * 1000;
   const castOn = (v.cast?.length ?? 0) > 0;
+  // Trevor's face on screen (for the red circle), from his tracked face and the live crop
+  let face: {x: number; y: number; r: number} | undefined;
+  if (fit) { const src = s.tl.srcAt(Math.min(o, s.tl.total - 1)), M = faceAtSrc('M', src);
+    if (M) { const r = camRect(cam, o); face = {x: FB.x + (M[0] - r.x0) * r.k, y: FB.y + (M[1] - r.y0) * r.k + Math.max(110, M[2] * r.k * 0.75) * 0.4, r: Math.max(110, M[2] * r.k * 0.75)}; } }
   return <AbsoluteFill style={{background: '#000'}}>
-    <AbsoluteFill style={{filter: strobe(o, s.strobes) || undefined}}><Cam c={cam} o={o} /></AbsoluteFill>
+    {fit && <AbsoluteFill style={{filter: 'blur(40px) brightness(.5) saturate(1.2)', transform: 'scale(1.15)'}}><Cam c={{...cam, box: [1080, 1920], baseH: 1080, zoom: undefined}} o={o} /></AbsoluteFill>}
+    {fit ? <div style={{position: 'absolute', left: FB.x, top: FB.y, width: FB.w, height: FB.h, overflow: 'hidden', borderRadius: 0, filter: strobe(o, s.strobes) || undefined}}><Cam c={cam} o={o} /></div>
+      : <AbsoluteFill style={{filter: strobe(o, s.strobes) || undefined}}><Cam c={cam} o={o} /></AbsoluteFill>}
     {/* soft glow + dark edges, like the reference grade */}
     <AbsoluteFill style={{background: 'radial-gradient(ellipse 75% 60% at 50% 42%, rgba(255,240,255,.10), transparent 60%)', mixBlendMode: 'screen'}} />
     <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(10,0,20,.55) 100%)'}} />
@@ -429,7 +452,7 @@ const R47 = ({s, v, ann}: {s: Spec; v: Var; ann: Ann[]}) => {
     {castOn && <div style={{position: 'absolute', left: 0, top: 1920 - 1077, width: 1080, height: 1077, overflow: 'hidden'}}><Rise o={o} at={(ann.find((a) => a[0] === 'circle')?.[1] ?? 2500) + 900} dur={1800} files={v.cast!} side={0} /></div>}
     {people.map((p, j) => <div key={j} style={{position: 'absolute', left: 0, top: 1920 - 1077, width: 1080, height: 1077, overflow: 'hidden'}}><Rise o={o} at={p.at} dur={1800} files={[p.file]} side={j + 1} /></div>)}
     {o >= m.tl0 && <Tints o={o} list={s.tints} />}
-    <AnnLayer o={o} list={ann} total={s.tl.total} />
+    <AnnLayer o={o} list={ann} total={s.tl.total} face={face} />
     <BuildCaps o={o} words={s.words} />
     <SpeechTrack src={s.src} tl={s.tl} />
     <Music file={`${v.song}.mp3`} songFrom={songFrom} level={(t) => (s.musicLevel ? s.musicLevel(t) : s.music.level) * songG * Math.min(1, (s.tl.total - t) / 400)} />
@@ -467,3 +490,6 @@ export const V47: [string, Spec, Var, Ann[]][] = V46.map(([id, , v]) => {
   return [id.replace('V46', 'V47'), sp, v, ann];
 });
 export const V47_COMPS: [string, () => JSX.Element, number][] = V47.map(([id, s, v, a]) => [id, () => <R47 s={s} v={v} ann={a} />, s.tl.total]);
+
+// v48 = v47 annotations with the 'fit both' framing (Trevor + whoever sits next to him, both always in frame)
+export const V48_COMPS: [string, () => JSX.Element, number][] = V47.map(([id, s, v, a]) => [id.replace('V47', 'V48'), () => <R47 s={s} v={v} ann={a} fit />, s.tl.total]);
