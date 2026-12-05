@@ -26,7 +26,10 @@ type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number
   // v46: bottom white bar — 'wait for it' line before the reveal, a comment question after it
   wait?: [string, string]; cta?: [string, string];
   // v52: a collage of players rising in on the first word matching re (different players every video)
-  collage?: [RegExp, string[]]};
+  collage?: [RegExp, string[]];
+  // v53 (user ref 2026-12-05, black top/bottom): plain white title, small one-word captions, close-ups of whoever talks,
+  // collage stays up until the answer, 'mystery' cold open (name bleeped, mouth pixelated, silhouette), kept thinking pause
+  blk?: boolean; spd?: number; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; fxAdd?: [number, string, number, number?][]};
 // fresh memes for v44 (never used in an earlier batch); each keeps its own sound
 const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: number}> = {
   nick: {img: 'nick.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, leopoint: {img: 'leopoint.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
@@ -155,6 +158,36 @@ const LilitaCaps = ({o, words, y, emo}: {o: number; words: Word[]; y: number; em
     {e && <Img src={staticFile(`emoji-ios/${e[1]}.png`)} style={{width: size * 0.9, height: size * 0.9, verticalAlign: `-${size * 0.12}px`, marginLeft: 10}} />}
   </div>;
 };
+// v53 reference captions: one small lowercase word, white / green / yellow, thin black outline
+const RCOL: Record<string, string> = {'#21F5E6': '#3DF53D', '#F9FC35': '#FFE135'};
+const RefCaps = ({o, words, y, hide = []}: {o: number; words: Word[]; y: number; hide?: [number, number][]}) => {
+  const ws = [...words].sort((p, q) => p.at - q.at);
+  let i = -1; ws.forEach((w, j) => { if (o >= w.at) i = j; });
+  if (i < 0 || o > (ws[i + 1]?.at ?? ws[i].at + 1100)) return null;
+  const w = ws[i];
+  return <div style={{position: 'absolute', left: 30, right: 30, top: y - 34, textAlign: 'center'}}>
+    <span style={{fontFamily: MONT, fontWeight: 800, fontSize: 60, color: RCOL[w.color] ?? '#fff', WebkitTextStroke: '8px #000', paintOrder: 'stroke fill', textShadow: '0 3px 6px rgba(0,0,0,.6)'}}>{hide.some(([p, q]) => w.at >= p - 100 && w.at < q) ? '???' : w.text.toLowerCase().replace(/[.,!?]$/, '')}</span>
+  </div>;
+};
+// v54 reference (NT edit): Title Case white title, *green* and _red_ words, emoji glued to the last word
+const RefTitle = ({text, emoji}: {text: string; emoji: string}) => {
+  const parts = text.split(/(\*[^*]+\*|_[^_]+_)/).filter(Boolean);
+  const col = (p: string) => (p.startsWith('*') ? '#3DF53D' : p.startsWith('_') ? '#FF2A2A' : '#fff');
+  const clean = (p: string) => (p.startsWith('*') || p.startsWith('_') ? p.slice(1, -1) : p);
+  return <div style={{fontFamily: MONT, fontWeight: 800, fontSize: 56, lineHeight: '64px', textAlign: 'center', maxWidth: 960}}>
+    {parts.map((p, i) => <span key={i} style={{color: col(p), whiteSpace: i === parts.length - 1 ? 'nowrap' : undefined}}>{clean(p)}
+      {i === parts.length - 1 && <Img src={staticFile(`emoji-ios/${emoji}.png`)} style={{width: 52, height: 52, verticalAlign: '-8px', marginLeft: 6}} />}</span>)}
+  </div>;
+};
+// full-frame pop-ups (NT reference): the meme / cutaway fills the whole picture, snaps in, slow push, white flash on entry
+const FullMeme = ({o, at, to, img, tint, cutout}: {o: number; at: number; to: number; img: string; tint?: string; cutout?: boolean}) => {
+  if (o < at || o >= to) return null;
+  const t = o - at, z = 1.04 + 0.08 * (t / (to - at));
+  return <AbsoluteFill style={{background: cutout ? `radial-gradient(circle at 50% 40%, ${tint ?? '#1a1a1a'} 0%, #000 85%)` : '#000', overflow: 'hidden'}}>
+    <Img src={staticFile(img)} style={{position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: cutout ? 'contain' : 'cover', objectPosition: cutout ? '50% 100%' : '50% 40%', transform: `scale(${z})`}} />
+    {t < 140 && <AbsoluteFill style={{background: '#fff', opacity: 0.8 * (1 - t / 140)}} />}
+  </AbsoluteFill>;
+};
 const BigMeme = ({o, at, to, img}: {o: number; at: number; to: number; img: string}) => (o < at || o >= to ? null
   : <div style={{position: 'absolute', left: 90, right: 90, top: 150, bottom: 150, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
       <Img src={staticFile(`memes/${img}`)} style={{width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 0 0 #222) drop-shadow(0 10px 24px rgba(0,0,0,.45))'}} /></div>);
@@ -177,8 +210,9 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
   const m = s.meta!, rv = m.rv, has = (x: Vfx) => v.vfx.includes(x);
   const st = s.shots.reduce((a, [t]) => (o >= t ? t : a), 0);
   const punchOn = (s.punch ?? []).find((t) => o >= t && o < t + 750);
-  const cam: CamCfg = {src: s.src, tl: s.tl, track: s.track, grade: 'contrast(1.06) saturate(1.05)', box: [BW, BH], baseH: 640, faceY: 0.42,
-    wideX: both ? (src: number) => pairXOf(s.track, src, sideAt(spk, src)) : s.wideXAt ? () => s.wideXAt!(o) : s.wideX, who: both ? () => 'W' : () => shotAt(s.shots, o),
+  const cam: CamCfg = {src: s.src, tl: s.tl, track: s.track, grade: v.blk ? 'contrast(1.12) saturate(1.32) brightness(1.02)' : 'contrast(1.06) saturate(1.05)', box: [BW, BH], baseH: v.cu ? 760 : 640, faceY: 0.42,
+    wideX: both ? (src: number) => pairXOf(s.track, src, sideAt(spk, src)) : s.wideXAt ? () => s.wideXAt!(o) : s.wideX,
+    who: v.cu ? (src: number) => { const q = v.cu!.reduce<string>((a, [t, w]) => (src >= t ? w : a), 'P'); return (q === 'P' ? 'W' : q) as Seat; } : both ? () => 'W' : () => shotAt(s.shots, o),
     zoom: () => (1 + 0.07 * ease(o, st, 3500, (x) => x)) * (punchOn !== undefined ? (o < punchOn + 550 ? 1.13 : 1 + 0.13 * (1 - (o - punchOn - 550) / 200)) : 1)};
   const cuts = s.shots.filter(([, w], j) => j > 0 && w !== s.shots[j - 1][1]).map(([t]) => t);
   // ---- VFX package ----
@@ -203,8 +237,16 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
   const memes = v.memeAt ? v.memeAt.map(([at, k]) => ({at: at + m.tl0, img: NEW_MEMES[k].img, ms: NEW_MEMES[k].ms})) : m.memes.filter((q) => !om || MEME_KEY_OF_IMG[q.img] !== om.key);
   // people: first mention only, never a photo already shown in the opening collage
   const sorted = [...s.words].sort((p, q) => p.at - q.at);
-  const people = (v.people ?? []).flatMap(([re, file]) => { const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, ''))); return w && !(v.cast ?? []).includes(file) && !(castOn && w.at < castDur) ? [{at: w.at, files: [file]}] : []; });
-  if (v.collage) { const [re, files] = v.collage; const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, '')) && !(castOn && x.at < castDur)); if (w) people.push({at: w.at, files}); }
+  const people = (v.people ?? []).flatMap(([re, file]) => { const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, '')) && (!v.mystery || x.at >= m.tl0)); return w && !(v.cast ?? []).includes(file) && !(castOn && w.at < castDur) ? [{at: w.at, files: [file]}] : []; });
+  const people2: {at: number; files: string[]; dur?: number}[] = people;
+  if (v.collage) { const [re, files] = v.collage; const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, '')) && x.at >= m.tl0 && !(castOn && x.at < castDur));
+    const end = v.until ? sorted.find((x) => v.until!.test(x.text.replace(/[^A-Za-z']/g, '')) && w && x.at > w.at) : undefined;
+    if (w) people2.push({at: w.at, files, dur: end ? end.at - 150 - w.at : undefined}); }
+  // mystery cold open: bleep the name inside the teaser, pixelate Trevor's mouth, silhouette rises
+  const myA = v.mystery ? sorted.find((x) => x.at < m.tl0 && /^Matthew$/i.test(x.text)) : undefined;
+  const myB = v.mystery ? sorted.find((x) => x.at < m.tl0 && myA && x.at > myA.at + 300 && !/dova/i.test(x.text)) : undefined;
+  const cuts53 = (v.cut ?? []).flatMap(([re, file, tint]) => { const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, '')) && x.at >= m.tl0); return w ? [{at: w.at, file, tint}] : []; });
+  const mute: [number, number][] = myA ? [[myA.at - 60, (myB?.at ?? myA.at + 1100) - 30]] : [];
   const leak = has('leak') ? [...cuts, ...s.tints.map(([t]) => t)].find((t) => o >= t && o < t + 520) : undefined;
   // which memes the v36 planner already put in s.fx: drop the sound of a meme we removed (openMeme duplicate)
   const removed = new Set(v.memeAt ? m.memes.map((q) => q.at) : m.memes.filter((q) => !memes.includes(q)).map((q) => q.at));
@@ -219,9 +261,10 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
     booms.forEach((t) => fx.push(sfx('vine-boom', t, 0.3)));
   }
   const songG = Math.pow(10, (BED_LUFS[(v36Music as Record<string, {bed: number}>)[VKEY.get(s) ?? 'pb']?.bed ?? 1] - SONG_LUFS[v.song]) / 20);
-  const songFrom = v.drop !== undefined && rv !== undefined ? Math.max(0, v.drop * 1000 - rv) : (v.from ?? 0) * 1000;
-  return <Frame o={o} top={v.title?.[0] ?? s.top} noIntro={noIntro} emoji={v.title?.[1] ?? EMO.get(s)} bg={v.white ? '#fff' : 'black'}
-    title={v.white ? <WhiteTitle text={v.title?.[0] ?? s.top} emojis={v.emojis ?? ['1f62d']} /> : undefined}
+  const spd = v.spd ?? 1;
+  const songFrom = v.drop !== undefined && rv !== undefined ? Math.max(0, (v.drop * 1000) / spd - rv) : ((v.from ?? 0) * 1000) / spd;
+  return <Frame o={o} top={v.title?.[0] ?? s.top} noIntro={noIntro} emoji={v.title?.[1] ?? EMO.get(s)} bg={v.white && !v.blk ? '#fff' : 'black'}
+    title={v.blk ? <RefTitle text={v.title?.[0] ?? s.top} emoji={v.title?.[1] ?? '1f480'} /> : v.white ? <WhiteTitle text={v.title?.[0] ?? s.top} emojis={v.emojis ?? ['1f62d']} /> : undefined}
     over={<>
       {v.white && (v.wait || v.cta) && (() => {
         const after = rv === undefined ? o > s.tl.total * 0.6 : o >= rv + 700;
@@ -231,9 +274,9 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
         return <div style={{position: 'absolute', left: 0, right: 0, top: 1560, display: 'flex', justifyContent: 'center', transform: `scale(${0.9 + 0.1 * k})`}}>
           <WhiteTitle text={line[0]} emojis={[line[1]]} fs={52} /></div>;
       })()}
-      {v.cap === 'lilita' ? <LilitaCaps o={o} words={s.words} y={1180} emo={v.capEmoji ?? []} /> : v.cap === 'teen' ? <TeenCaps o={o} words={s.words} y={s.wordY} /> : <OneWord o={o} words={s.words} y={s.wordY} />}
-      <SpeechTrack src={s.src} tl={s.tl} />
-      <Music file={`${v.song}.mp3`} songFrom={songFrom} level={(t) => (s.musicLevel ? s.musicLevel(t) : s.music.level) * songG * Math.min(1, (s.tl.total - t) / 400)} />
+      {v.blk ? <RefCaps o={o} words={s.words} y={1250} hide={mute} /> : v.cap === 'lilita' ? <LilitaCaps o={o} words={s.words} y={1180} emo={v.capEmoji ?? []} /> : v.cap === 'teen' ? <TeenCaps o={o} words={s.words} y={s.wordY} /> : <OneWord o={o} words={s.words} y={s.wordY} />}
+      <SpeechTrack src={s.src} tl={s.tl} mute={mute} />
+      <Music file={`${v.song}${spd !== 1 ? '-su' : ''}.mp3`} songFrom={songFrom} level={(t) => (s.musicLevel ? s.musicLevel(t) : s.music.level) * songG * Math.min(1, (s.tl.total - t) / 400)} />
       <SfxTrack list={[
         ...(noIntro ? [] : [sfx('jorho-ting', 0, 0.55)]),
         ...(v.open === 'zoom' ? [sfx('fast-whoosh', 0, 0.35)] : v.open === 'glitch' ? [sfx('meme-flash', 0, 0.35)] : v.open === 'flash' ? [sfx('camera-shutter', 0, 0.45)] : v.open === 'question' ? [sfx('jorho-pop', 150, 0.4)] : castOn ? [sfx('vine-boom', 0, 0.35)] : []),
@@ -241,6 +284,9 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
         ...s.strobes.map((t) => sfx('jorho-flash', t, 0.7)), ...s.swish.map((t) => sfx('jorho-swish', t, 0.45)), ...fx,
         ...people.map((p) => sfx('jorho-swish', p.at, 0.4)),
         ...(v.memeAt ?? []).map(([at, k]) => sfx(NEW_MEMES[k].sfx, at + m.tl0, NEW_MEMES[k].vol, NEW_MEMES[k].ms + 200)),
+        ...(mute.length ? [sfx('jorho-beep', mute[0][0], 0.5, mute[0][1] - mute[0][0]), sfx('camera-shutter', m.tl0 - 40, 0.45)] : []),
+        ...(v.fxAdd ?? []).map(([at, file, vol, ms]) => sfx(file, at + m.tl0, vol, ms)),
+        ...cuts53.map((c) => sfx('meme-impact', c.at, 0.35)),
       ]} />
     </>}>
     <AbsoluteFill style={{filter: fl.filter(Boolean).join(' ') || undefined, transform: tf || undefined}}><Cam c={cam} o={o} /></AbsoluteFill>
@@ -255,9 +301,19 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
       : <AbsoluteFill style={{background: 'repeating-linear-gradient(0deg, rgba(255,255,255,.07) 0 2px, transparent 2px 7px)', opacity: 1 - (o - m.tl0) / 1100}}>
           <svg width={260} height={150} style={{position: 'absolute', left: 60, top: 440}}><polygon points="120,10 120,140 10,75" fill="#fff" /><polygon points="245,10 245,140 135,75" fill="#fff" /></svg></AbsoluteFill>)}
     {m.money !== undefined && !v.white && <Rain o={o} at={m.money} to={m.money + 1600} code="1f4b5" n={14} />}
-    {memes.map((q, j) => v.white ? <BigMeme key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} /> : <MemeBox key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} left={j % 2 === 0} style={v.meme} />)}
+    {memes.map((q, j) => v.blk ? <FullMeme key={j} o={o} at={q.at} to={q.at + q.ms} img={`memes/${q.img}`} /> : v.white ? <BigMeme key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} /> : <MemeBox key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} left={j % 2 === 0} style={v.meme} />)}
     {castOn ? <Rise o={o} at={0} dur={castDur} files={v.cast!} side={0} /> : null}
-    {people.map((p, j) => <Rise key={`p${j}`} o={o} at={p.at} dur={p.files.length > 1 ? 2200 : 1900} files={p.files} side={j + 1} />)}
+    {people.map((p, j) => <Rise key={`p${j}`} o={o} at={p.at} dur={(p as {dur?: number}).dur ?? (p.files.length > 1 ? 2200 : 1900)} files={p.files} side={j + 1} />)}
+    {cuts53.map((c, j) => <FullMeme key={`c${j}`} o={o} at={c.at} to={c.at + 1500} img={c.file} tint={c.tint} cutout />)}
+    {mute.length > 0 && o >= mute[0][0] && o < m.tl0 && <>
+      {o < mute[0][1] && (() => { const r = camRect(cam, o); const tr = s.track as unknown as {stepMs: number; fromMs: number; M: number[][]};
+        const M = tr.M[Math.max(0, Math.min(tr.M.length - 1, Math.round((r.src - tr.fromMs) / tr.stepMs)))]; if (!M) return null;
+        const cx = (M[0] - r.x0) * r.k, cy = (M[1] + M[2] * 0.42 - r.y0) * r.k, w = M[2] * r.k * 0.75;
+        return <div style={{position: 'absolute', left: cx - w / 2, top: cy - w * 0.22, width: w, height: w * 0.6,
+          backgroundImage: 'conic-gradient(#fff 25%, #111 0 50%, #fff 0 75%, #111 0)', backgroundSize: `${w / 5}px ${w / 5}px`, border: '4px solid #111'}} />; })()}
+      <Rise o={o} at={mute[0][0]} dur={m.tl0 - mute[0][0] - 150} files={['cutouts/mystery_sil.png']} side={1} />
+    </>}
+    {v.mystery && o >= m.tl0 - 60 && o < m.tl0 + 260 && <AbsoluteFill style={{background: '#fff', opacity: 1 - Math.abs(o - m.tl0 - 40) / 220}} />}
     {om && o < 950 && <AbsoluteFill style={{background: '#000', opacity: o > 800 ? 1 - (o - 800) / 150 : 1}}>
       <Img src={staticFile(`memes/${om.img}`)} style={{width: '100%', height: '100%', objectFit: 'contain', transform: `scale(${0.9 + 0.1 * pop(o, 0)})`}} /></AbsoluteFill>}
     {v.open === 'question' && o < 1700 && <div style={{position: 'absolute', left: 40, right: 40, top: 380, textAlign: 'center', transform: `scale(${pop(o, 150)})`, opacity: o > 1500 ? 1 - (o - 1500) / 200 : 1,
@@ -541,3 +597,41 @@ export const V51: [string, Spec, Var][] = Object.entries(G51).map(([id, g]) => {
   return [`V52${id}`, sp, v];
 });
 export const V52_COMPS: [string, () => JSX.Element, number][] = V51.map(([id, s, v]) => [id, () => <Ed s={s} v={v} both spk="Goat" />, s.tl.total]);
+
+// ---- v53 (user 2026-12-05 reference + "copy that and go back to the black top and bottom") ----
+const T53: Record<string, [string, string]> = {
+  GoatA: ["Rate Tlaw's NBA GOAT pick 1-10", '1f62d'], GoatB: ["Asked Tlaw his NBA GOAT… he wasn't joking", '1f480'], GoatC: ['Not KD. Not Giannis. Not Jokic.', '1f62d'],
+  GoatD: ['The whole table went silent after this', '1f480'], GoatE: ['This NBA GOAT take is actually illegal', '1f62d'], GoatF: ['Bro picked a bench guy over MJ and Bron', '1f62d'],
+};
+// source ms → who is on screen: the question (wig guy), Trevor through the thinking pause and the answer, the wig guy's reaction, then both
+const CU_GOAT: [number, 'L' | 'M' | 'R' | 'P'][] = [[0, 'L'], [7300, 'M'], [15200, 'L'], [17700, 'P']];
+export const V53: [string, Spec, Var][] = Object.entries(G51).map(([id, g]) => {
+  const k = V41_CFG.find(([x]) => x === 'V41Goat')![1], base = VARS.V41Goat;
+  // keep ~3.8 s of the thinking pause (the reference keeps all of it): suspense before the answer
+  const t = tightKeep(k.base, [[0, 6900], [8300, k.base.tl.total]], k.c.reveal, 4000);
+  const mystery = id === 'GoatA';
+  const v: Var = {...base, open: g.open, q: g.q, cast: g.cast, people: g.people ?? [], openMeme: undefined, vfx: ['shakePunch'], meme: 'plain', cap: 'lilita', white: true, blk: true,
+    title: T53[id], emojis: g.emojis, memeAt: g.memes.map(([at, m]) => [t.remap(at), m] as [number, string]), capEmoji: CAP_EMO, song: g.song, drop: g.drop, from: 0,
+    collage: g.collage && [/^goat$/i, g.collage[1].map((n) => `people/${n}_espn.png`)], until: /^Matthew$/i, cu: CU_GOAT, mystery,
+    fxAdd: [[t.remap(4400), 'clock-tick', 0.3, 3200]]};
+  const sp = v36(k.base, {...k.c, keep: t.keep, reveal: k.c.reveal !== undefined ? t.remap(k.c.reveal) : undefined, clean: true,
+    tease: mystery ? 'mystery' : g.open === 'tease' ? 'payoff' : undefined, memeSeed: k.seed, memeFirst: k.first});
+  VKEY.set(sp, k.c.key as string);
+  return [`V53${id}`, sp, v];
+});
+export const V53_COMPS: [string, () => JSX.Element, number][] = V53.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// ---- v54 = v53 + the NT reference (user 2026-12-05): full-frame memes/cutaways, punchier grade, Title Case title with
+// green/red words, sped-up (nightcore 1.2x) background music
+const T54: Record<string, [string, string]> = {
+  GoatA: ["Rate Tlaw's *NBA GOAT* Pick _1-10_", '1f62d'], GoatB: ['Asked Tlaw His *NBA GOAT*… He _Wasn\'t Joking_', '1f480'], GoatC: ['Not *KD*. Not *Giannis*. _Not Jokic._', '1f62d'],
+  GoatD: ['The Whole Table Went _Silent_ After *This*', '1f480'], GoatE: ['This *NBA GOAT* Take Is _Actually Illegal_', '1f62d'], GoatF: ['Bro Picked A *Bench Guy* Over _MJ And Bron_', '1f62d'],
+};
+const CUT54: Record<string, [RegExp, string, string][]> = {GoatA: [[/dova$/i, 'cutouts/delly1.png', '#7a1530']], GoatD: [[/dova$/i, 'people/delly_espn.png', '#3b2a5c']]};
+export const V54: [string, Spec, Var][] = V53.map(([id, s, v]) => {
+  const k = id.replace('V53', '');
+  // A: the Delly cutaway owns the answer, so its meme moves to "I could feel the tension" (no cuts in between: +3.7 s)
+  const memeAt = k === 'GoatA' ? v.memeAt!.map(([t, mm]) => [t + 3700, mm] as [number, string]) : v.memeAt;
+  return [`V54${k}`, s, {...v, title: T54[k], spd: 1.2, cut: CUT54[k], people: k === 'GoatA' ? [] : v.people, memeAt}];
+});
+export const V54_COMPS: [string, () => JSX.Element, number][] = V54.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);

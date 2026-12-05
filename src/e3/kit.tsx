@@ -186,9 +186,10 @@ export const SfxTrack = ({list}: {list: Sfx[]}) => <>{list.map((x, i) => {
     <Audio src={staticFile(`sfx/${x.file}.mp3`)} trimBefore={f(trim)} volume={(fr) => x.vol * (x.maxMs ? Math.min(1, (f(x.maxMs) - fr) / 4) : 1)} />
   </Sequence>;
 })}</>;
-export const SpeechTrack = ({src, tl, gain = 1.05}: {src: string; tl: TL; gain?: number}) => <>{tl.segs.map(([a, b], i) => (
+export const SpeechTrack = ({src, tl, gain = 1.05, mute}: {src: string; tl: TL; gain?: number; mute?: [number, number][]}) => <>{tl.segs.map(([a, b], i) => (
   <Sequence key={i} from={f(tl.segOut[i])} durationInFrames={f(tl.segOut[i] + b - a) - f(tl.segOut[i])}>
-    <Audio src={staticFile(src)} trimBefore={f(a)} volume={(fr) => Math.min(1, (fr + 1) / 2, (f(b - a) - fr) / 2) * gain} />
+    <Audio src={staticFile(src)} trimBefore={f(a)} volume={(fr) => { const om = ((f(tl.segOut[i]) + fr) / FPS) * 1000;
+      return (mute ?? []).some(([p, q]) => om >= p && om < q) ? 0 : Math.min(1, (fr + 1) / 2, (f(b - a) - fr) / 2) * gain; }} />
   </Sequence>
 ))}</>;
 // music bed: songFrom = song ms playing at out 0; level(o) gives the volume
