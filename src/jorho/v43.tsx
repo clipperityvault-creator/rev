@@ -604,19 +604,29 @@ const T53: Record<string, [string, string]> = {
   GoatD: ['The whole table went silent after this', '1f480'], GoatE: ['This NBA GOAT take is actually illegal', '1f62d'], GoatF: ['Bro picked a bench guy over MJ and Bron', '1f62d'],
 };
 // source ms → who is on screen: the question (wig guy), Trevor through the thinking pause and the answer, the wig guy's reaction, then both
+// user 2026-12-05: every version must START on a different moment (cold-open hook, then rewind) — offsets from the reveal
+const HOOK55: Record<string, [number, number] | undefined> = {
+  GoatB: [-1390, 160],   // "…gotta be—" cut right before the name
+  GoatC: [900, 3100],    // the table losing it after the answer
+  GoatD: [4060, 5300],   // "I could feel the tension"
+  GoatE: [-350, 1850],   // the answer itself, then how we got there
+  GoatF: [-3240, -1640], // Trevor frozen, thinking in silence
+};
 const CU_GOAT: [number, 'L' | 'M' | 'R' | 'P'][] = [[0, 'L'], [7300, 'M'], [15200, 'L'], [17700, 'P']];
 export const V53: [string, Spec, Var][] = Object.entries(G51).map(([id, g]) => {
   const k = V41_CFG.find(([x]) => x === 'V41Goat')![1], base = VARS.V41Goat;
   // keep ~3.8 s of the thinking pause (the reference keeps all of it): suspense before the answer
   const mystery = id === 'GoatA';
   // B–F (user 2026-12-05: "make bcdef 15 seconds"): keep 0.9 s more of the pause → 15.0 s
-  const t = tightKeep(k.base, [[0, mystery ? 6900 : 7800], [8300, k.base.tl.total]], k.c.reveal, 4000);
+  // each cold-open hook adds its own length, so the pause gives it back (every B–F ends at 15.0 s)
+  const hk = HOOK55[id], x = mystery ? 6900 : 7800 - (hk ? hk[1] - hk[0] : 0) + (id === 'GoatD' ? 100 : 0);
+  const t = tightKeep(k.base, [[0, x], [8300, k.base.tl.total]], k.c.reveal, 4000);
   const v: Var = {...base, open: g.open, q: g.q, cast: g.cast, people: g.people ?? [], openMeme: undefined, vfx: ['shakePunch'], meme: 'plain', cap: 'lilita', white: true, blk: true,
     title: T53[id], emojis: g.emojis, memeAt: g.memes.map(([at, m]) => [t.remap(at), m] as [number, string]), capEmoji: CAP_EMO, song: g.song, drop: g.drop, from: 0,
     collage: g.collage && [/^goat$/i, g.collage[1].map((n) => `people/${n}_espn.png`)], until: /^Matthew$/i, cu: CU_GOAT, mystery,
-    fxAdd: [[t.remap(4400), 'clock-tick', 0.3, mystery ? 3200 : 4100]]};
+    fxAdd: [[t.remap(4400), 'clock-tick', 0.3, Math.max(800, x - 4400 + 1100)]]};
   const sp = v36(k.base, {...k.c, keep: t.keep, reveal: k.c.reveal !== undefined ? t.remap(k.c.reveal) : undefined, clean: true,
-    tease: mystery ? 'mystery' : g.open === 'tease' ? 'payoff' : undefined, memeSeed: k.seed, memeFirst: k.first});
+    tease: mystery ? 'mystery' : g.open === 'tease' ? 'payoff' : undefined, teaseOff: HOOK55[id], memeSeed: k.seed, memeFirst: k.first});
   VKEY.set(sp, k.c.key as string);
   return [`V53${id}`, sp, v];
 });

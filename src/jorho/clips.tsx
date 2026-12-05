@@ -1850,13 +1850,13 @@ const Bubble = ({o, at, to, s, seat}: {o: number; at: number; to: number; s: Spe
 
 export type V36 = {key: keyof typeof v36Music; top: string; keep?: [number, number][]; money?: boolean; bubbles?: boolean; aura?: [number, number]; reveal?: number;
   // cold open (user data 2026-11-25: the cold-open edit got 1.1K views, the rest < 20): 'payoff' = tease the reveal itself, 'after' = tease the reaction right after it
-  tease?: 'payoff' | 'after' | 'mystery'; teaseText?: string; teaseCode?: string; bed?: 1 | 2 | 3 | 4;
+  tease?: 'payoff' | 'after' | 'mystery'; teaseOff?: [number, number]; teaseText?: string; teaseCode?: string; bed?: 1 | 2 | 3 | 4;
   // v41 (user 2026-11-26): no label chips/stats/aura/bubble, meme pop-ups with their own synced sound, every flash has a sound
   clean?: boolean; memeSeed?: number; memeFirst?: string};
 export const v36 = (base: Spec, c: V36): Spec => {
   const sK = c.keep ? cutSpec(base, c.keep) : base;
   const rvK = c.reveal ?? sK.strobes[0] ?? sK.tints.find(([, col]) => col === GREEN)?.[0];
-  const tw: [number, number] | undefined = c.tease && rvK !== undefined
+  const tw: [number, number] | undefined = c.teaseOff && rvK !== undefined ? [Math.max(0, rvK + c.teaseOff[0]), Math.min(sK.tl.total, rvK + c.teaseOff[1])] : c.tease && rvK !== undefined
     ? (c.tease === 'mystery' ? [Math.max(0, rvK - 350), Math.min(sK.tl.total, rvK + 3300)] : c.tease === 'payoff' ? [Math.max(0, rvK - 350), Math.min(sK.tl.total, rvK + 1850)] : [Math.min(sK.tl.total - 2300, rvK + 900), Math.min(sK.tl.total, rvK + 3100)]) : undefined;
   const TL0 = tw ? tw[1] - tw[0] : 0;
   const s0 = tw ? cutSpec(sK, [tw, [0, sK.tl.total]]) : sK;
