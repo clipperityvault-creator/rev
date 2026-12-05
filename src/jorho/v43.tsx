@@ -608,12 +608,13 @@ const CU_GOAT: [number, 'L' | 'M' | 'R' | 'P'][] = [[0, 'L'], [7300, 'M'], [1520
 export const V53: [string, Spec, Var][] = Object.entries(G51).map(([id, g]) => {
   const k = V41_CFG.find(([x]) => x === 'V41Goat')![1], base = VARS.V41Goat;
   // keep ~3.8 s of the thinking pause (the reference keeps all of it): suspense before the answer
-  const t = tightKeep(k.base, [[0, 6900], [8300, k.base.tl.total]], k.c.reveal, 4000);
   const mystery = id === 'GoatA';
+  // B–F (user 2026-12-05: "make bcdef 15 seconds"): keep 0.9 s more of the pause → 15.0 s
+  const t = tightKeep(k.base, [[0, mystery ? 6900 : 7800], [8300, k.base.tl.total]], k.c.reveal, 4000);
   const v: Var = {...base, open: g.open, q: g.q, cast: g.cast, people: g.people ?? [], openMeme: undefined, vfx: ['shakePunch'], meme: 'plain', cap: 'lilita', white: true, blk: true,
     title: T53[id], emojis: g.emojis, memeAt: g.memes.map(([at, m]) => [t.remap(at), m] as [number, string]), capEmoji: CAP_EMO, song: g.song, drop: g.drop, from: 0,
     collage: g.collage && [/^goat$/i, g.collage[1].map((n) => `people/${n}_espn.png`)], until: /^Matthew$/i, cu: CU_GOAT, mystery,
-    fxAdd: [[t.remap(4400), 'clock-tick', 0.3, 3200]]};
+    fxAdd: [[t.remap(4400), 'clock-tick', 0.3, mystery ? 3200 : 4100]]};
   const sp = v36(k.base, {...k.c, keep: t.keep, reveal: k.c.reveal !== undefined ? t.remap(k.c.reveal) : undefined, clean: true,
     tease: mystery ? 'mystery' : g.open === 'tease' ? 'payoff' : undefined, memeSeed: k.seed, memeFirst: k.first});
   VKEY.set(sp, k.c.key as string);
