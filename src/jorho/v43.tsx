@@ -776,7 +776,7 @@ export const V56: [string, Spec, Var][] = Object.entries(C56S).map(([id, c]) => 
   const rvB = c.rv !== undefined ? tl.out(c.rv) : undefined;
   const t = tightKeep(base, undefined, rvB, 650);
   const rvN = rvB !== undefined ? t.remap(rvB) : undefined;
-  const teaseOff: [number, number] | undefined = c.hook && rvN !== undefined ? [t.remap(tl.out(c.hook[0])) - rvN, t.remap(tl.out(c.hook[1])) - rvN] : undefined;
+  const teaseOff: [number, number] | undefined = c.hook && rvN !== undefined ? [t.remap(tl.out(c.hook[0])) - rvN, t.remap(tl.out(c.hook[1] - 20)) + 20 - rvN] : undefined;
   const sp = v36(base, {key: c.key as never, top: c.title[0], keep: t.keep, reveal: rvN, clean: true, teaseOff});
   VKEY.set(sp, c.key);
   const tl0 = sp.meta!.tl0;
