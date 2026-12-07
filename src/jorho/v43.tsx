@@ -13,6 +13,10 @@ import {V41_CFG, tightKeep, v36, type Spec} from './clips';
 import {TOP42} from './looks42';
 import v36Music from './v36_music.json';
 import {loadFont} from '@remotion/fonts';
+import {T56} from './data/t56';
+import CU56 from './data/cu56.json';
+import {timeline, type Track} from '../e3/kit';
+import {wordsFrom} from './kit';
 loadFont({family: 'Lilita One', url: staticFile('fonts/lilita-one-400-normal.woff2'), weight: '400'});
 
 type Open = 'tease' | 'teaseAfter' | 'zoom' | 'cast' | 'memeOpen' | 'question' | 'flash' | 'glitch';
@@ -48,6 +52,15 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   // v51 (nba goat variants) — never used before
   disastergirl: {img: 'disastergirl.jpg', sfx: 'bass-boosted-vine-boom', vol: 0.28, ms: 1300}, charlie: {img: 'charlie.jpg', sfx: 'meme-dundun', vol: 0.35, ms: 1400},
   fry: {img: 'fry.jpg', sfx: 'bruh', vol: 0.4, ms: 1300}, thisisfine: {img: 'thisisfine.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
+  // v56 (TLAW re-edits) — never used before
+  panik: {img: 'panik.jpg', sfx: 'gasp', vol: 0.4, ms: 1300}, seagull: {img: 'seagull.jpg', sfx: 'oh-hell-nah', vol: 0.35, ms: 1400},
+  aliens: {img: 'aliens.jpg', sfx: 'anime-wow', vol: 0.3, ms: 1400}, catyell: {img: 'catyell.jpg', sfx: 'fahhh', vol: 0.32, ms: 1300},
+  scientist: {img: 'scientist.jpg', sfx: 'rizz-sound-effect', vol: 0.3, ms: 1400}, bernie: {img: 'bernie.jpg', sfx: 'taco-bell-bong', vol: 0.3, ms: 1400},
+  oprah: {img: 'oprah.jpg', sfx: 'crowd-cheer', vol: 0.28, ms: 1500}, spiderpoint: {img: 'spiderpoint.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
+  reaper: {img: 'reaper.jpg', sfx: 'metal-pipe-clang', vol: 0.28, ms: 1300}, lookatme: {img: 'lookatme.jpg', sfx: 'boxing-bell', vol: 0.32, ms: 1400},
+  animehide: {img: 'animehide.jpg', sfx: 'spongebob-boowomp', vol: 0.4, ms: 1400}, megamindpeek: {img: 'megamindpeek.jpg', sfx: 'meme-dundun', vol: 0.35, ms: 1300},
+  badluck: {img: 'badluck.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500}, handshake: {img: 'handshake.jpg', sfx: 'meme-tada', vol: 0.3, ms: 1300},
+  changemymind: {img: 'changemymind.jpg', sfx: 'bruh', vol: 0.4, ms: 1300}, trophy: {img: 'trophy.jpg', sfx: 'air-horn', vol: 0.22, ms: 1300},
   mockingsponge: {img: 'mockingsponge.jpg', sfx: 'record-scratch', vol: 0.35, ms: 1200}, pawnstars: {img: 'pawnstars.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
   sleepingshaq: {img: 'sleepingshaq.jpg', sfx: 'spongebob-boowomp', vol: 0.4, ms: 1300}, wheremonkey: {img: 'wheremonkey.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
 };
@@ -57,7 +70,11 @@ const SONG_LUFS: Record<string, number> = {'montagem-pegadora': -4.7, 'funk-abno
   'funk-do-balkan': -6.5, 'tipo-insta-buzeira': -4.1, 'montagem-uranium': -3.5, 'funk-sigilo': -16.2, versatile: -9.6, 'tak-tak': -9.2, 'blue-yung-kai': -12.5,
   'lose-you-adturnup': -9.4, 'midnight-club': -13.2, 'joyful-chess-slowed': -9.9, 'interstellar-piano': -13.5, 'du-bist-full': -9.4, 'experience-einaudi': -14.6, 'montagem-alquimia': -5.4,
   sahara: -6.5, 'murder-in-my-mind': -3.8, 'close-eyes': -9.9, rapture: -7.1, 'scary-garry': -4.6, 'neon-blade': -5.1, 'why-not': -3.7, rave: -5.7, 'gigachad-theme': -8.2, 'lost-soul-down': -7.5,
-  'metamorphosis-interworld': -5.5, 'automotivo-bibi-fogosa': -7.1, 'funk-infernal': -4.3, 'montagem-coma': -6.3, 'shadow-lady-phonk': -6.9, 'sleepwalker-akiaura': -8.6};
+  'metamorphosis-interworld': -5.5, 'automotivo-bibi-fogosa': -7.1, 'funk-infernal': -4.3, 'montagem-coma': -6.3, 'shadow-lady-phonk': -6.9, 'sleepwalker-akiaura': -8.6,
+  'after-dark-mr-kitty': -12.0, 'brazilian-phonk-mano': -7.2, 'chase-atlantic-swim': -9.4, 'ego-phonk': -5.4, 'funk-do-bounce': -2.6, 'funk-estranho': -12.5,
+  'gangsta-paradise-phonk': -12.8, 'kerosene-crystal-castles': -11.2, 'lovely-bastards-phonk': -8.0, 'matushka-ultrafunk': -9.5, 'meia-noite-phonk': -3.8,
+  'montagem-bateu': -8.3, 'montagem-miau': -8.1, 'montagem-tomada': -9.0, 'pump-it-up-phonk': -8.8, 'sigma-boy': -7.6, 'slide-da-treme-melodia': -1.7,
+  'tokyo-drift-phonk-remix': -5.7, 'tuca-donka': -6.6};
 const BED_LUFS = [0, -19.5, -20.1, -21.5, -21.4];
 
 const VARS: Record<string, Var> = {
@@ -707,3 +724,65 @@ export const V55: [string, Spec, Var][] = Object.entries(G51).map(([id, g]) => {
   return [`V55${id}`, sp, v];
 });
 export const V55_COMPS: [string, () => JSX.Element, number][] = V55.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// ==== v56 (user 2026-12-07): every TLAW clip re-cut from NEW source windows (the moment ±2 s, a different part of the
+// talk), black reference style, each with its own structure, title, memes and a never-used sped-up song
+type C56 = {key: string; src: string; segs: [number, number][]; rv?: number; hook?: [number, number]; trans?: 'rewind' | 'earlier' | 'backup';
+  open: Open; q?: string; title: [string, string]; tints: [RegExp, 'g' | 'r'][]; memes: [RegExp, string][]; song: string; drop?: number; from?: number; vfx: Vfx[]};
+const C56S: Record<string, C56> = {
+  Presnap: {key: 'presnap', src: 'g/v_presnap.mp4', segs: [[3600, 7900], [8300, 12300], [14850, 23000]], rv: 16600, open: 'question', q: 'DOES TLAW GET FOOLED?',
+    title: ['What *Tlaw* Sees Before _Every Snap_', '1f440'], tints: [[/^open$/, 'g'], [/^there$/, 'r']], memes: [[/^there$/, 'panik']], song: 'chase-atlantic-swim', drop: 40, vfx: ['shakePunch']},
+  Ant: {key: 'ant', src: 'pod/t1_tiger_auto_pen.mp4', segs: [[1600, 7000], [10500, 20000]], rv: 16100, hook: [14950, 16900], trans: 'backup', open: 'flash',
+    title: ['Tlaw Has *Zero Mercy* For _Tiny Autographs_', '1f480'], tints: [[/^sick$/, 'g'], [/^ant$/, 'r']], memes: [[/^respect$/, 'seagull']], song: 'funk-do-bounce', drop: 2, vfx: ['rgbPunch']},
+  Golf: {key: 'golf', src: 'pod/t2_dream_golf_four.mp4', segs: [[11200, 13800], [16800, 19500], [45400, 54300], [60400, 62300]], rv: 48000, open: 'zoom',
+    title: ['Tlaw Can Pick *Anyone Ever*… He Picked _Him_', '26f3'], tints: [[/^Tiger$/, 'g'], [/^goat$/, 'g']], memes: [[/^anybody$/, 'aliens']], song: 'tokyo-drift-phonk-remix', drop: 14, vfx: ['shakePunch']},
+  Fans: {key: 'fans', src: 'pod/t3_traveling_trevors.mp4', segs: [[50700, 52800], [59400, 63000], [64200, 66500], [78000, 83400], [105300, 109200]], rv: 83100, hook: [81400, 83400], trans: 'earlier', open: 'flash',
+    title: ['The Guys Who *Dress Like Tlaw* Finally _Met Him_', '1f62d'], tints: [[/^best$/, 'g'], [/^whacked$/, 'r']], memes: [[/^whacked$/, 'catyell']], song: 'montagem-miau', drop: 7.25, vfx: ['rgbPunch']},
+  Coen: {key: 'coen', src: 'pod2/u6_coen_duo.mp4', segs: [[6500, 7800], [8800, 17800], [18300, 20400], [27900, 34400]], rv: 18300, open: 'flash',
+    title: ['What *Kurt Warner* Said About _Tlaw\'s Coach_', '1f92f'], tints: [[/^definitely$/, 'g']], memes: [[/^Warner$/, 'scientist']], song: 'after-dark-mr-kitty', drop: 31.5, vfx: ['shakePunch']},
+  Ticket: {key: 'ticket', src: 'pod/t4_natty_ticket.mp4', segs: [[21500, 29900], [31900, 35800], [72600, 78900]], rv: 31900, hook: [31900, 33300], trans: 'rewind', open: 'flash',
+    title: ['The Weirdest *Gift* Tlaw _Ever Got_', '1f62d'], tints: [[/^sweet$/, 'g'], [/^awesome$/, 'g']], memes: [[/^gifts$/, 'bernie']], song: 'montagem-tomada', drop: 10.25, vfx: ['rgbPunch']},
+  Slab: {key: 'slab', src: 'pod/s9_tiger_slab.mp4', segs: [[4400, 7200], [8100, 11100], [12000, 17100], [24000, 29100], [29900, 31900]], rv: 26100, hook: [26000, 27300], trans: 'backup', open: 'flash',
+    title: ['They Gave Tlaw *Tiger\'s Shirt* In A _Card_', '1f525'], tints: [[/^exquisite$/, 'g'], [/^awesome$/, 'g']], memes: [[/^package$/, 'oprah']], song: 'slide-da-treme-melodia', drop: 20.5, vfx: ['shakePunch']},
+  Josh: {key: 'josh', src: 'pod/t5_ex_teammate.mp4', segs: [[5300, 10400], [11500, 16600], [19000, 25600]], rv: 22000, hook: [9250, 10400], trans: 'earlier', open: 'flash',
+    title: ['Wait… That\'s *Not* _Josh Allen_?', '1f480'], tints: [[/^glove$/, 'r'], [/^Heinz$/, 'g']], memes: [[/^Heinz$/, 'spiderpoint']], song: 'sigma-boy', drop: 17.5, vfx: ['rgbPunch']},
+  Lair: {key: 'lair', src: 'g/v_lair.mp4', segs: [[0, 9000], [11000, 15000], [18000, 20850]], rv: 20400, open: 'zoom',
+    title: ['Tlaw Got Invited To *The Lair*… Then _This_', '1f480'], tints: [[/^awesome$/, 'g'], [/^Colts$/, 'r']], memes: [[/^Colts$/, 'reaper']], song: 'kerosene-crystal-castles', drop: 2, vfx: ['shakePunch']},
+  Rogers: {key: 'rogers', src: 'g/v_rogers_realm.mp4', segs: [[5700, 9000], [9300, 20300], [21900, 26400]], rv: 14600, hook: [14500, 16700], trans: 'rewind', open: 'flash',
+    title: ['Two *Superfans* Want To _Fight_ Over Tlaw', '1f94a'], tints: [[/^Philly$/, 'r'], [/^box$/, 'g']], memes: [[/^Realm$/, 'lookatme']], song: 'ego-phonk', drop: 14.5, vfx: ['rgbPunch']},
+  Celly: {key: 'celly', src: 'pod2/u2_psa10_celly.mp4', segs: [[0, 8600], [13000, 15000], [22300, 25400], [25500, 32300]], rv: 27600, open: 'question', q: "WHAT'S HIS CELLY?",
+    title: ['Tlaw Approved This *Card Collector* _Celly_', '1f602'], tints: [[/^10$/, 'g'], [/^Yo$/, 'g']], memes: [[/^choreographed$/, 'animehide']], song: 'tuca-donka', drop: 7.5, vfx: ['shakePunch']},
+  Packs: {key: 'packs', src: 'pod/s15_backyard_packs.mp4', segs: [[800, 6700], [12900, 14800], [15400, 25000], [27100, 29200]], rv: 20700, hook: [22350, 23100], trans: 'backup', open: 'flash',
+    title: ['Bro Pitched *Tlaw Packs* To _Tlaw Himself_', '1f480'], tints: [[/^locked$/, 'g'], [/^weird$/, 'r']], memes: [[/^weird$/, 'megamindpeek']], song: 'brazilian-phonk-mano', drop: 18.5, vfx: ['rgbPunch']},
+  Nt: {key: 'nt', src: 'g/v_nt_rip.mp4', segs: [[90700, 95000], [95300, 98000], [119200, 123500], [123800, 132300]], rv: 121800, hook: [128600, 130900], trans: 'backup', open: 'flash',
+    title: ['Bro\'s *$20,000* Card Took An _Insane L_', '1f62d'], tints: [[/^\$20/, 'g'], [/^\$200/, 'r']], memes: [[/^\$200/, 'badluck']], song: 'lovely-bastards-phonk', drop: 32.5, vfx: ['shakePunch']},
+  Enter: {key: 'enter', src: 'g/u5_trevor_enters.mp4', segs: [[2100, 13700]], rv: 9800, hook: [9600, 10900], trans: 'rewind', open: 'flash',
+    title: ['*Tlaw* Walked In And They Did _This_', '1f451'], tints: [[/^king$/, 'g']], memes: [[/^Here$/, 'handshake']], song: 'gangsta-paradise-phonk', drop: 69.75, vfx: ['rgbPunch']},
+  Redeem: {key: 'redeem', src: 'pod2/u3_redemptions.mp4', segs: [[6900, 13000], [14400, 16000], [20600, 24000], [24200, 28000], [28900, 33950]], rv: 25900, open: 'zoom',
+    title: ['Why Card Collectors *Can\'t Stand* _Redemptions_', '1f62d'], tints: [[/^dislike$/, 'r'], [/^expensive$/, 'g']], memes: [[/^dislike$/, 'changemymind']], song: 'matushka-ultrafunk', drop: 30.25, vfx: ['shakePunch']},
+  Peyton: {key: 'peyton', src: 'pod2/u4_peyton.mp4', segs: [[1000, 2200], [11300, 19900], [20400, 29000]], rv: 17600, open: 'flash',
+    title: ['Tlaw\'s *Secret Mentor* Is An _NFL Legend_', '1f410'], tints: [[/^Peyton$/, 'g'], [/^great$/, 'g']], memes: [[/^great$/, 'trophy']], song: 'meia-noite-phonk', drop: 8.5, vfx: ['rgbPunch']},
+};
+const bare56 = (t: string) => t.trim().replace(/^[-]+|[.,!?]+$/g, '');
+export const V56: [string, Spec, Var][] = Object.entries(C56S).map(([id, c]) => {
+  const d = T56[id], tl = timeline(c.segs);
+  const raw = d.w.filter((w) => bare56(w.text) !== '%');
+  const words = wordsFrom(raw, tl);
+  // key words (first match inside the windows) → green / red flash
+  const firstAt = (re: RegExp) => raw.find((w) => re.test(bare56(w.text)) && c.segs.some(([a, b]) => w.startMs >= a && w.startMs < b));
+  const tints: [number, string][] = c.tints.flatMap(([re, col]) => { const w = firstAt(re); return w ? [[tl.out(w.startMs), col === 'g' ? GREEN : RED] as [number, string]] : []; });
+  const base: Spec = {tl, src: c.src, track: d.s as Track, top: c.title[0], words, wordY: 1170, wideX: 960, shots: [[0, 'W']], strobes: [], tints, swish: [],
+    music: {file: 'refbg1.wav', from: 0, level: 0.12}};
+  const rvB = c.rv !== undefined ? tl.out(c.rv) : undefined;
+  const t = tightKeep(base, undefined, rvB, 650);
+  const rvN = rvB !== undefined ? t.remap(rvB) : undefined;
+  const teaseOff: [number, number] | undefined = c.hook && rvN !== undefined ? [t.remap(tl.out(c.hook[0])) - rvN, t.remap(tl.out(c.hook[1])) - rvN] : undefined;
+  const sp = v36(base, {key: c.key as never, top: c.title[0], keep: t.keep, reveal: rvN, clean: true, teaseOff});
+  VKEY.set(sp, c.key);
+  const tl0 = sp.meta!.tl0;
+  const memeAt = c.memes.flatMap(([re, mm]) => { const w = sp.words.filter((x) => x.at >= tl0 && re.test(x.text)).sort((p, q) => p.at - q.at)[0]; return w ? [[w.at - tl0, mm] as [number, string]] : []; });
+  const v: Var = {open: c.open, q: c.q, vfx: c.vfx, meme: 'plain', song: c.song, drop: c.drop, from: c.from ?? 0, people: [], cap: 'lilita', white: true, blk: true,
+    title: c.title, emojis: [c.title[1]], memeAt, spd: 1.2, center: true, trans: c.trans, cu: (CU56 as unknown as Record<string, [number, 'L' | 'M' | 'R' | 'P'][]>)[id]};
+  return [`V56${id}`, sp, v];
+});
+export const V56_COMPS: [string, () => JSX.Element, number][] = V56.map(([id, s, v]) => [id, () => <Ed s={s} v={v} both />, s.tl.total]);

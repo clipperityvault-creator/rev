@@ -339,3 +339,21 @@
 - GoatD: the whole table went silent after this 💀
 - GoatE: this nba goat take is actually illegal 😭
 - GoatF: bro picked a bench guy over mj and bron 😭
+
+## v56 — TLAW re-edits from new windows (2026-12-07)
+- What Tlaw Sees Before Every Snap 👀 (presnap)
+- Tlaw Has Zero Mercy For Tiny Autographs 💀 (ant)
+- Tlaw Can Pick Anyone Ever… He Picked Him ⛳ (golf)
+- The Guys Who Dress Like Tlaw Finally Met Him 😭 (fans)
+- What Kurt Warner Said About Tlaw's Coach 🤯 (coen)
+- The Weirdest Gift Tlaw Ever Got 😭 (ticket)
+- They Gave Tlaw Tiger's Shirt In A Card 🔥 (slab)
+- Wait… That's Not Josh Allen? 💀 (josh)
+- Tlaw Got Invited To The Lair… Then This 💀 (lair)
+- Two Superfans Want To Fight Over Tlaw 🥊 (rogers)
+- Tlaw Approved This Card Collector Celly 😂 (celly)
+- Bro Pitched Tlaw Packs To Tlaw Himself 💀 (packs)
+- Bro's $20,000 Card Took An Insane L 😭 (nt)
+- Tlaw Walked In And They Did This 👑 (enter)
+- Why Card Collectors Can't Stand Redemptions 😭 (redeem)
+- Tlaw's Secret Mentor Is An NFL Legend 🐐 (peyton)
