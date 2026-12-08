@@ -36,7 +36,7 @@ type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number
   blk?: boolean; spd?: number;
   // v55 (user 2026-12-07): centre sticker collage; not every edit opens with a rewind — the hand-off after the cold open
   // and a device over the thinking pause change per version
-  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup'; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; fxAdd?: [number, string, number, number?][]};
+  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup'; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; fxAdd?: [number, string, number, number?][]};
 // fresh memes for v44 (never used in an earlier batch); each keeps its own sound
 const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: number}> = {
   nick: {img: 'nick.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, leopoint: {img: 'leopoint.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
@@ -61,6 +61,7 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   animehide: {img: 'animehide.jpg', sfx: 'spongebob-boowomp', vol: 0.4, ms: 1400}, megamindpeek: {img: 'megamindpeek.jpg', sfx: 'meme-dundun', vol: 0.35, ms: 1300},
   badluck: {img: 'badluck.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500}, handshake: {img: 'handshake.jpg', sfx: 'meme-tada', vol: 0.3, ms: 1300},
   changemymind: {img: 'changemymind.jpg', sfx: 'bruh', vol: 0.4, ms: 1300}, trophy: {img: 'trophy.jpg', sfx: 'air-horn', vol: 0.22, ms: 1300},
+  alwayshasbeen: {img: 'alwayshasbeen.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1400},
   mockingsponge: {img: 'mockingsponge.jpg', sfx: 'record-scratch', vol: 0.35, ms: 1200}, pawnstars: {img: 'pawnstars.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
   sleepingshaq: {img: 'sleepingshaq.jpg', sfx: 'spongebob-boowomp', vol: 0.4, ms: 1300}, wheremonkey: {img: 'wheremonkey.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
 };
@@ -309,7 +310,7 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
           <WhiteTitle text={line[0]} emojis={[line[1]]} fs={52} /></div>;
       })()}
       {v.blk ? <RefCaps o={o} words={s.words} y={1250} hide={mute} /> : v.cap === 'lilita' ? <LilitaCaps o={o} words={s.words} y={1180} emo={v.capEmoji ?? []} /> : v.cap === 'teen' ? <TeenCaps o={o} words={s.words} y={s.wordY} /> : <OneWord o={o} words={s.words} y={s.wordY} />}
-      <SpeechTrack src={s.src} tl={s.tl} mute={mute} />
+      <SpeechTrack src={s.src} tl={s.tl} mute={mute} pitch={v.pitch} />
       <Music file={`${v.song}${spd !== 1 ? '-su' : ''}.mp3`} songFrom={songFrom} level={(t) => (s.musicLevel ? s.musicLevel(t) : s.music.level) * songG * Math.min(1, (s.tl.total - t) / 400)} />
       <SfxTrack list={[
         ...(noIntro ? [] : [sfx('jorho-ting', 0, 0.55)]),
@@ -786,3 +787,22 @@ export const V56: [string, Spec, Var][] = Object.entries(C56S).map(([id, c]) => 
   return [`V56${id}`, sp, v];
 });
 export const V56_COMPS: [string, () => JSX.Element, number][] = V56.map(([id, s, v]) => [id, () => <Ed s={s} v={v} both />, s.tl.total]);
+
+// v57 (user 2026-12-08): GoatE again with a faster song (montagem-bateu, ~155 BPM sped up) and pitched-up voices
+export const V57: [string, Spec, Var][] = V55.filter(([id]) => id === 'V55GoatE').map(([, s, v]) => ['V57GoatE', s, {...v, song: 'montagem-bateu', drop: 16.25, pitch: 1.25}]);
+// GoatG (user 2026-12-08: "a new edit with the same style, fast music, pitched voices"): opens on "I could feel the tension",
+// then a rewind to the question; new players, meme, song and title
+const G57 = (() => {
+  const k = V41_CFG.find(([x]) => x === 'V41Goat')![1], base = VARS.V41Goat, hook: [number, number] = [4300, 5900];
+  const x = 7800 - (hook[1] - hook[0]) + 700;
+  const t = tightKeep(k.base, [[0, x], [8300, k.base.tl.total]], k.c.reveal, 4000);
+  const v: Var = {...base, open: 'flash', people: [], openMeme: undefined, vfx: ['rgbPunch'], meme: 'plain', cap: 'lilita', white: true, blk: true,
+    title: ["Tlaw's *NBA GOAT* Pick Made It _Awkward_", '1f62d'], emojis: ['1f62d'], capEmoji: CAP_EMO, song: 'pump-it-up-phonk', drop: 119.25, from: 0, spd: 1.2,
+    memeAt: [[t.remap(11200), 'alwayshasbeen']], collage: [/^goat$/i, ['klay', 'draymond', 'trae', 'haliburton'].map((n) => `people/${n}_espn.png`)], center: true, cu: CU_GOAT,
+    trans: 'rewind', pitch: 1.25, fxAdd: [[t.remap(4400), 'clock-tick', 0.3, Math.max(800, x - 4400 + 1100)]]};
+  const sp = v36(k.base, {...k.c, keep: t.keep, reveal: k.c.reveal !== undefined ? t.remap(k.c.reveal) : undefined, clean: true, teaseOff: hook, memeSeed: k.seed, memeFirst: k.first});
+  VKEY.set(sp, k.c.key as string);
+  return ['V57GoatG', sp, v] as [string, Spec, Var];
+})();
+V57.push(G57);
+export const V57_COMPS: [string, () => JSX.Element, number][] = V57.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);

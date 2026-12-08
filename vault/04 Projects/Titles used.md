@@ -357,3 +357,7 @@
 - Tlaw Walked In And They Did This 👑 (enter)
 - Why Card Collectors Can't Stand Redemptions 😭 (redeem)
 - Tlaw's Secret Mentor Is An NFL Legend 🐐 (peyton)
+
+## v57 — fast music + pitched voices (2026-12-08)
+- GoatE (v57 re-render, same title): This NBA GOAT Take Is Actually Illegal 😭
+- GoatG: Tlaw's NBA GOAT Pick Made It Awkward 😭
