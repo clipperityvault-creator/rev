@@ -361,3 +361,7 @@
 ## v57 — fast music + pitched voices (2026-12-08)
 - GoatE (v57 re-render, same title): This NBA GOAT Take Is Actually Illegal 😭
 - GoatG: Tlaw's NBA GOAT Pick Made It Awkward 😭
+
+## v58 — new sequences, same style (2026-12-10)
+- GoatH (loop: answer first, question last): Tlaw Said This With A Straight Face 💀
+- GoatI (backwards + stutter): Nobody Was Ready For Tlaw's NBA GOAT 😭

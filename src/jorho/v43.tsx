@@ -36,7 +36,7 @@ type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number
   blk?: boolean; spd?: number;
   // v55 (user 2026-12-07): centre sticker collage; not every edit opens with a rewind — the hand-off after the cold open
   // and a device over the thinking pause change per version
-  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup'; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; fxAdd?: [number, string, number, number?][]};
+  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup'; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; collageAt?: number; fxAdd?: [number, string, number, number?][]};
 // fresh memes for v44 (never used in an earlier batch); each keeps its own sound
 const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: number}> = {
   nick: {img: 'nick.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, leopoint: {img: 'leopoint.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
@@ -62,6 +62,7 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   badluck: {img: 'badluck.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500}, handshake: {img: 'handshake.jpg', sfx: 'meme-tada', vol: 0.3, ms: 1300},
   changemymind: {img: 'changemymind.jpg', sfx: 'bruh', vol: 0.4, ms: 1300}, trophy: {img: 'trophy.jpg', sfx: 'air-horn', vol: 0.22, ms: 1300},
   alwayshasbeen: {img: 'alwayshasbeen.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1400},
+  pigeon: {img: 'pigeon.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, skeleton: {img: 'skeleton.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
   mockingsponge: {img: 'mockingsponge.jpg', sfx: 'record-scratch', vol: 0.35, ms: 1200}, pawnstars: {img: 'pawnstars.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
   sleepingshaq: {img: 'sleepingshaq.jpg', sfx: 'spongebob-boowomp', vol: 0.4, ms: 1300}, wheremonkey: {img: 'wheremonkey.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
 };
@@ -75,7 +76,7 @@ const SONG_LUFS: Record<string, number> = {'montagem-pegadora': -4.7, 'funk-abno
   'after-dark-mr-kitty': -12.0, 'brazilian-phonk-mano': -7.2, 'chase-atlantic-swim': -9.4, 'ego-phonk': -5.4, 'funk-do-bounce': -2.6, 'funk-estranho': -12.5,
   'gangsta-paradise-phonk': -12.8, 'kerosene-crystal-castles': -11.2, 'lovely-bastards-phonk': -8.0, 'matushka-ultrafunk': -9.5, 'meia-noite-phonk': -3.8,
   'montagem-bateu': -8.3, 'montagem-miau': -8.1, 'montagem-tomada': -9.0, 'pump-it-up-phonk': -8.8, 'sigma-boy': -7.6, 'slide-da-treme-melodia': -1.7,
-  'tokyo-drift-phonk-remix': -5.7, 'tuca-donka': -6.6};
+  'tokyo-drift-phonk-remix': -5.7, 'tuca-donka': -6.6, 'montagem-rugada': -4.1, 'slay-phonk-eternxlkz': -6.1};
 const BED_LUFS = [0, -19.5, -20.1, -21.5, -21.4];
 
 const VARS: Record<string, Var> = {
@@ -184,7 +185,7 @@ const RCOL: Record<string, string> = {'#21F5E6': '#3DF53D', '#F9FC35': '#FFE135'
 const RefCaps = ({o, words, y, hide = []}: {o: number; words: Word[]; y: number; hide?: [number, number][]}) => {
   const ws = [...words].sort((p, q) => p.at - q.at);
   let i = -1; ws.forEach((w, j) => { if (o >= w.at) i = j; });
-  if (i < 0 || o > (ws[i + 1]?.at ?? ws[i].at + 1100)) return null;
+  if (i < 0 || o > Math.min(ws[i + 1]?.at ?? Infinity, ws[i].at + 1300)) return null; // a word never hangs over a silence
   const w = ws[i];
   return <div style={{position: 'absolute', left: 30, right: 30, top: y - 34, textAlign: 'center'}}>
     <span style={{fontFamily: MONT, fontWeight: 800, fontSize: 60, color: RCOL[w.color] ?? '#fff', WebkitTextStroke: '8px #000', paintOrder: 'stroke fill', textShadow: '0 3px 6px rgba(0,0,0,.6)'}}>{hide.some(([p, q]) => w.at >= p - 100 && w.at < q) ? '???' : w.text.toLowerCase().replace(/[.,!?]$/, '')}</span>
@@ -273,7 +274,8 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
   const sorted = [...s.words].sort((p, q) => p.at - q.at);
   const people = (v.people ?? []).flatMap(([re, file]) => { const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, '')) && (!v.mystery || x.at >= m.tl0)); return w && !(v.cast ?? []).includes(file) && !(castOn && w.at < castDur) ? [{at: w.at, files: [file]}] : []; });
   const people2: {at: number; files: string[]; dur?: number}[] = people;
-  if (v.collage) { const [re, files] = v.collage; const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, '')) && x.at >= m.tl0 && !(castOn && x.at < castDur));
+  if (v.collage && v.collageAt !== undefined) people2.push({at: v.collageAt, files: v.collage[1]});
+  else if (v.collage) { const [re, files] = v.collage; const w = sorted.find((x) => re.test(x.text.replace(/[^A-Za-z']/g, '')) && x.at >= m.tl0 && !(castOn && x.at < castDur));
     const end = v.until ? sorted.find((x) => v.until!.test(x.text.replace(/[^A-Za-z']/g, '')) && w && x.at > w.at) : undefined;
     if (w) people2.push({at: w.at, files, dur: end ? end.at - 150 - w.at : undefined}); }
   // mystery cold open: bleep the name inside the teaser, pixelate Trevor's mouth, silhouette rises
@@ -806,3 +808,30 @@ const G57 = (() => {
 })();
 V57.push(G57);
 export const V57_COMPS: [string, () => JSX.Element, number][] = V57.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// ==== v58 (user 2026-12-10): two Goat edits that change the ORDER of the clip, not the style (same bars, title, captions,
+// fast song, pitched voices). Windows are in the base Goat timeline (question 0–3.9 s, pause, answer 9.5 s, laughs, "tension" 14.7 s).
+// seq in the base Goat timeline; rv / meme / collageAt / tick / punch in OUTPUT ms
+type Q58 = {seq: [number, number][]; rv: number; title: [string, string]; song: string; drop: number; players: string[]; meme: [number, string];
+  collageAt?: number; tick: [number, number]; punch?: number[]};
+const Q58S: Record<string, Q58> = {
+  // LOOP: the answer first, the laughs, "I could feel the tension", then the question and the silence that runs back into the answer
+  GoatH: {seq: [[9300, 16030], [0, 3950], [6300, 9300]], rv: 1130, title: ['Tlaw Said *This* With A _Straight Face_', '1f480'], song: 'montagem-rugada', drop: 7.25,
+    players: ['nash', 'pierce', 'brunson', 'pg'], meme: [2800, 'pigeon'], tick: [10900, 2280]},
+  // BACKWARDS + STUTTER: "tension" → the laughs → the silence (players pop) → "Matthew— Matthew— Matthew Dellavedova" → "greatest of all time NBA player"
+  GoatI: {seq: [[14600, 16030], [12000, 14600], [3950, 7600], [9450, 10880], [10500, 10880], [10500, 12000], [2300, 4400]], rv: 9530,
+    title: ['Nobody Was Ready For *Tlaw\'s* _NBA GOAT_', '1f62d'], song: 'slay-phonk-eternxlkz', drop: 3.5, players: ['brown', 'banchero', 'lavine', 'cade'],
+    meme: [6200, 'skeleton'], collageAt: 3800, tick: [3560, 4100], punch: [8770, 9150]},
+};
+export const V58: [string, Spec, Var][] = Object.entries(Q58S).map(([id, q]) => {
+  const k = V41_CFG.find(([x]) => x === 'V41Goat')![1], base = VARS.V41Goat;
+  const sp0 = v36(k.base, {...k.c, keep: q.seq, reveal: q.rv, clean: true, memeSeed: k.seed, memeFirst: k.first});
+  const sp: Spec = {...sp0, punch: [...(sp0.punch ?? []), ...(q.punch ?? [])]};
+  VKEY.set(sp, k.c.key as string);
+  const v: Var = {...base, open: 'flash', people: [], openMeme: undefined, vfx: ['rgbPunch'], meme: 'plain', cap: 'lilita', white: true, blk: true,
+    title: q.title, emojis: [q.title[1]], capEmoji: CAP_EMO, song: q.song, drop: q.drop, from: 0, spd: 1.2, pitch: 1.25, center: true, cu: CU_GOAT,
+    memeAt: [q.meme], collage: [/^goat$/i, q.players.map((n) => `people/${n}_espn.png`)], collageAt: q.collageAt,
+    fxAdd: [[q.tick[0], 'clock-tick', 0.3, q.tick[1]]]};
+  return [`V58${id}`, sp, v];
+});
+export const V58_COMPS: [string, () => JSX.Element, number][] = V58.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
