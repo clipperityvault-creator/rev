@@ -365,3 +365,6 @@
 ## v58 — new sequences, same style (2026-12-10)
 - GoatH (loop: answer first, question last): Tlaw Said This With A Straight Face 💀
 - GoatI (backwards + stutter): Nobody Was Ready For Tlaw's NBA GOAT 😭
+
+## v59
+- GoatJ: Tlaw's NBA GOAT Pick Broke The Whole Table 💀

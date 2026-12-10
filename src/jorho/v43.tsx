@@ -36,7 +36,7 @@ type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number
   blk?: boolean; spd?: number;
   // v55 (user 2026-12-07): centre sticker collage; not every edit opens with a rewind — the hand-off after the cold open
   // and a device over the thinking pause change per version
-  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup' | 'flash'; muteOut?: [number, number][]; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; collageAt?: number; fxAdd?: [number, string, number, number?][]};
+  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup' | 'flash'; muteOut?: [number, number][]; pyramid?: boolean; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; collageAt?: number; fxAdd?: [number, string, number, number?][]};
 // fresh memes for v44 (never used in an earlier batch); each keeps its own sound
 const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: number}> = {
   nick: {img: 'nick.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, leopoint: {img: 'leopoint.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
@@ -62,6 +62,7 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   badluck: {img: 'badluck.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500}, handshake: {img: 'handshake.jpg', sfx: 'meme-tada', vol: 0.3, ms: 1300},
   changemymind: {img: 'changemymind.jpg', sfx: 'bruh', vol: 0.4, ms: 1300}, trophy: {img: 'trophy.jpg', sfx: 'air-horn', vol: 0.22, ms: 1300},
   alwayshasbeen: {img: 'alwayshasbeen.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1400},
+  yallgot: {img: 'yallgot.jpg', sfx: 'meme-dundun', vol: 0.35, ms: 1400},
   pigeon: {img: 'pigeon.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, skeleton: {img: 'skeleton.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
   mockingsponge: {img: 'mockingsponge.jpg', sfx: 'record-scratch', vol: 0.35, ms: 1200}, pawnstars: {img: 'pawnstars.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
   sleepingshaq: {img: 'sleepingshaq.jpg', sfx: 'spongebob-boowomp', vol: 0.4, ms: 1300}, wheremonkey: {img: 'wheremonkey.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
@@ -76,7 +77,7 @@ const SONG_LUFS: Record<string, number> = {'montagem-pegadora': -4.7, 'funk-abno
   'after-dark-mr-kitty': -12.0, 'brazilian-phonk-mano': -7.2, 'chase-atlantic-swim': -9.4, 'ego-phonk': -5.4, 'funk-do-bounce': -2.6, 'funk-estranho': -12.5,
   'gangsta-paradise-phonk': -12.8, 'kerosene-crystal-castles': -11.2, 'lovely-bastards-phonk': -8.0, 'matushka-ultrafunk': -9.5, 'meia-noite-phonk': -3.8,
   'montagem-bateu': -8.3, 'montagem-miau': -8.1, 'montagem-tomada': -9.0, 'pump-it-up-phonk': -8.8, 'sigma-boy': -7.6, 'slide-da-treme-melodia': -1.7,
-  'tokyo-drift-phonk-remix': -5.7, 'tuca-donka': -6.6, 'montagem-rugada': -4.1, 'slay-phonk-eternxlkz': -6.1};
+  'tokyo-drift-phonk-remix': -5.7, 'tuca-donka': -6.6, 'montagem-rugada': -4.1, 'funk-de-beleza-phonk': -2.7, 'slay-phonk-eternxlkz': -6.1};
 const BED_LUFS = [0, -19.5, -20.1, -21.5, -21.4];
 
 const VARS: Record<string, Var> = {
@@ -219,6 +220,19 @@ const Sticks = ({o, at, dur, files}: {o: number; at: number; dur: number; files:
     return k <= 0 ? null : <Img key={i} src={staticFile(f)} style={{position: 'absolute', left: BW / 2 + dx - 210, top: BH / 2 + dy - 150, width: 420, height: 305, objectFit: 'contain',
       transform: `rotate(${r}deg) scale(${k * out})`, filter: 'drop-shadow(5px 0 0 #fff) drop-shadow(-5px 0 0 #fff) drop-shadow(0 5px 0 #fff) drop-shadow(0 -5px 0 #fff) drop-shadow(0 12px 18px rgba(0,0,0,.55))'}} />; })}</>;
 };
+// v59 (user 2026-12-10): 8 players stuck together as a pyramid (4 / 3 / 1), no white outline, on screen exactly 2 s;
+// the bottom row pops first and the top player lands last
+const PYR: [number, number][] = [[-375, 0], [-125, 0], [125, 0], [375, 0], [-250, -150], [0, -150], [250, -150], [0, -300]];
+const Pyramid = ({o, at, files}: {o: number; at: number; files: string[]}) => {
+  const dur = 2000;
+  if (o < at || o >= at + dur) return null;
+  const out = o > at + dur - 150 ? (at + dur - o) / 150 : 1, W = 300, H = (W * 436) / 600;
+  // draw the top rows first so the row below overlaps their shoulders (stacked look)
+  const order = files.map((f, i) => ({f, i})).sort((a, b) => PYR[a.i][1] - PYR[b.i][1]);
+  return <>{order.map(({f, i}) => { const [dx, dy] = PYR[i], k = pop(o, at + i * 90, 14, 220);
+    return k <= 0 ? null : <Img key={i} src={staticFile(f)} style={{position: 'absolute', left: BW / 2 + dx - W / 2, top: BH / 2 + 60 + dy - H / 2, width: W, height: H, objectFit: 'contain',
+      transform: `scale(${k * out})`, transformOrigin: '50% 100%', filter: 'drop-shadow(0 10px 16px rgba(0,0,0,.6))'}} />; })}</>;
+};
 const BigMeme = ({o, at, to, img}: {o: number; at: number; to: number; img: string}) => (o < at || o >= to ? null
   : <div style={{position: 'absolute', left: 90, right: 90, top: 150, bottom: 150, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
       <Img src={staticFile(`memes/${img}`)} style={{width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 0 0 #222) drop-shadow(0 10px 24px rgba(0,0,0,.45))'}} /></div>);
@@ -319,7 +333,7 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
         ...(v.open === 'zoom' ? [sfx('fast-whoosh', 0, 0.35)] : v.open === 'glitch' ? [sfx('meme-flash', 0, 0.35)] : v.open === 'flash' ? [sfx('camera-shutter', 0, 0.45)] : v.open === 'question' ? [sfx('jorho-pop', 150, 0.4)] : castOn ? [sfx('vine-boom', 0, 0.35)] : []),
         ...(om ? [sfx(om.sfx, 0, 0.4, 1100)] : []),
         ...s.strobes.map((t) => sfx('jorho-flash', t, 0.7)), ...s.swish.map((t) => sfx('jorho-swish', t, 0.45)), ...fx,
-        ...people.flatMap((p) => v.center && p.files.length > 1 ? p.files.map((_, i) => sfx(i ? 'jorho-pop' : 'vine-boom', (v.open === 'question' ? Math.max(p.at, 1750) : p.at) + i * 130, i ? 0.35 : 0.3)) : [sfx('jorho-swish', p.at, 0.4)]),
+        ...people.flatMap((p) => v.center && p.files.length > 1 ? p.files.map((_, i) => sfx(i ? 'jorho-pop' : 'vine-boom', (v.open === 'question' && !v.pyramid ? Math.max(p.at, 1750) : p.at) + i * (v.pyramid ? 90 : 130), i ? 0.3 : 0.3)) : [sfx('jorho-swish', p.at, 0.4)]),
         ...(v.memeAt ?? []).map(([at, k]) => sfx(NEW_MEMES[k].sfx, at + m.tl0, NEW_MEMES[k].vol, NEW_MEMES[k].ms + 200)),
         ...(v.trans === 'flash' && m.tl0 > 0 ? [sfx('camera-shutter', m.tl0 - 40, 0.5)] : []),
         ...(myA ? [sfx('jorho-beep', mute[0][0], 0.5, mute[0][1] - mute[0][0]), sfx('camera-shutter', m.tl0 - 40, 0.45)] : []),
@@ -345,7 +359,7 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
     {m.money !== undefined && !v.white && <Rain o={o} at={m.money} to={m.money + 1600} code="1f4b5" n={14} />}
     {memes.map((q, j) => v.blk ? <FullMeme key={j} o={o} at={q.at} to={q.at + q.ms} img={`memes/${q.img}`} /> : v.white ? <BigMeme key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} /> : <MemeBox key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} left={j % 2 === 0} style={v.meme} />)}
     {castOn ? <Rise o={o} at={0} dur={castDur} files={v.cast!} side={0} /> : null}
-    {people.map((p, j) => v.center && p.files.length > 1 ? <Sticks key={`p${j}`} o={o} at={v.open === 'question' ? Math.max(p.at, 1750) : p.at} dur={(p as {dur?: number}).dur ?? 2600} files={p.files} /> : <Rise key={`p${j}`} o={o} at={p.at} dur={(p as {dur?: number}).dur ?? (p.files.length > 1 ? 2200 : 1900)} files={p.files} side={j + 1} />)}
+    {people.map((p, j) => v.pyramid && p.files.length > 1 ? <Pyramid key={`p${j}`} o={o} at={p.at} files={p.files} /> : v.center && p.files.length > 1 ? <Sticks key={`p${j}`} o={o} at={v.open === 'question' ? Math.max(p.at, 1750) : p.at} dur={(p as {dur?: number}).dur ?? 2600} files={p.files} /> : <Rise key={`p${j}`} o={o} at={p.at} dur={(p as {dur?: number}).dur ?? (p.files.length > 1 ? 2200 : 1900)} files={p.files} side={j + 1} />)}
     {cuts53.map((c, j) => <FullMeme key={`c${j}`} o={o} at={c.at} to={c.at + 1500} img={c.file} tint={c.tint} cutout />)}
     {myA && mute.length > 0 && o >= mute[0][0] && o < m.tl0 && <>
       {o < mute[0][1] && (() => { const r = camRect(cam, o); const tr = s.track as unknown as {stepMs: number; fromMs: number; M: number[][]};
@@ -840,3 +854,21 @@ export const V58: [string, Spec, Var][] = Object.entries(Q58S).map(([id, q]) => 
   return [`V58${id}`, sp, v];
 });
 export const V58_COMPS: [string, () => JSX.Element, number][] = V58.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// GoatJ (user 2026-12-10 "one last NBA goat edit, nice"): straight story, the 8-player pyramid on "goat" for 2 s, a short clock-tick
+// pause, the answer with a camera-flash punch, the laughs, "I could feel the tension"
+const J59: Q58 = {seq: [[0, 3950], [4480, 16030]], rv: 0, title: ['Tlaw\'s *NBA GOAT* Pick Broke _The Whole Table_', '1f480'], song: 'funk-de-beleza-phonk', drop: 45.75,
+  players: ['bam', 'fox', 'lamelo', 'siakam', 'towns', 'maxey', 'murray', 'mitchell'], meme: [0, 'yallgot'], tick: [0, 0]};
+export const V59: [string, Spec, Var][] = [J59].map((q) => {
+  const k = V41_CFG.find(([x]) => x === 'V41Goat')![1], base = VARS.V41Goat;
+  const sp0 = v36(k.base, {...k.c, keep: q.seq, reveal: q.rv || undefined, clean: true, memeSeed: k.seed, memeFirst: k.first});
+  VKEY.set(sp0, k.c.key as string);
+  const ws = sp0.words, at = (re: RegExp) => ws.find((w) => re.test(w.text))?.at ?? 0;
+  const player = at(/^player$/), gotta = at(/^Gotta$/), man = at(/^man$/);
+  const v: Var = {...base, open: 'flash', people: [], openMeme: undefined, vfx: ['rgbPunch'], meme: 'plain', cap: 'lilita', white: true, blk: true,
+    title: q.title, emojis: [q.title[1]], capEmoji: CAP_EMO, song: q.song, drop: q.drop, from: 0, spd: 1.2, pitch: 1.25, center: true, pyramid: true, cu: CU_GOAT,
+    memeAt: [[man + 700, 'yallgot']], collage: [/^goat$/i, q.players.map((n) => `people/${n}_espn.png`)],
+    fxAdd: [[player + 500, 'clock-tick', 0.3, Math.max(600, gotta - player - 600)], [at(/^Matthew$/) - 40, 'camera-shutter', 0.4]]};
+  return ['V59GoatJ', sp0, v] as [string, Spec, Var];
+});
+export const V59_COMPS: [string, () => JSX.Element, number][] = V59.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
