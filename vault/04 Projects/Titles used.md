@@ -373,3 +373,6 @@
 - GoatK: Bro's NBA GOAT Answer Had Everyone Crying 😭
 - GoatL: This Guy Picked The Most Random NBA GOAT Ever 💀
 - GoatM: This Dude's NBA GOAT Pick Is Not Real 🤣
+
+## v62 (rule from here on: no "NBA GOAT" and no Tlaw in titles)
+- GoatM: This Dude Really Picked Him Over Everyone 🤣

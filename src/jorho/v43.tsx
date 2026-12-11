@@ -930,3 +930,7 @@ export const V60_COMPS: [string, () => JSX.Element, number][] = V60.map(([id, s,
 // v61 (user 2026-12-11): GoatL and GoatM again, the pyramid players touching and sliding up / sliding back down
 export const V61: [string, Spec, Var][] = V60.filter(([id]) => id !== 'V60GoatK').map(([id, s, v]) => [id.replace('V60', 'V61'), s, {...v, pyrSlide: true}]);
 export const V61_COMPS: [string, () => JSX.Element, number][] = V61.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// v62 (user 2026-12-11): from GoatM on, the title never says "NBA GOAT" (nor Tlaw); GoatM again with the new title
+export const V62: [string, Spec, Var][] = V61.filter(([id]) => id === 'V61GoatM').map(([, s, v]) => ['V62GoatM', s, {...v, title: ['This Dude Really Picked *Him* Over _Everyone_', '1f923'], emojis: ['1f923']}]);
+export const V62_COMPS: [string, () => JSX.Element, number][] = V62.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
