@@ -368,3 +368,8 @@
 
 ## v59
 - GoatJ: Tlaw's NBA GOAT Pick Broke The Whole Table 💀
+
+## v60
+- GoatK: Bro's NBA GOAT Answer Had Everyone Crying 😭
+- GoatL: This Guy Picked The Most Random NBA GOAT Ever 💀
+- GoatM: This Dude's NBA GOAT Pick Is Not Real 🤣
