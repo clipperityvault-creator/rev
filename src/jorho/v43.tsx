@@ -36,7 +36,7 @@ type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number
   blk?: boolean; spd?: number;
   // v55 (user 2026-12-07): centre sticker collage; not every edit opens with a rewind — the hand-off after the cold open
   // and a device over the thinking pause change per version
-  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup' | 'flash'; muteOut?: [number, number][]; pyramid?: boolean; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; collageAt?: number; fxAdd?: [number, string, number, number?][]};
+  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup' | 'flash'; muteOut?: [number, number][]; pyramid?: boolean; pyrSlide?: boolean; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; collageAt?: number; fxAdd?: [number, string, number, number?][]};
 // fresh memes for v44 (never used in an earlier batch); each keeps its own sound
 const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: number}> = {
   nick: {img: 'nick.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, leopoint: {img: 'leopoint.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
@@ -235,6 +235,23 @@ const Pyramid = ({o, at, files}: {o: number; at: number; files: string[]}) => {
     return k <= 0 ? null : <Img key={i} src={staticFile(f)} style={{position: 'absolute', left: BW / 2 + dx - W / 2, top: BH / 2 + 60 + dy - H / 2, width: W, height: H, objectFit: 'contain',
       transform: `scale(${k * out})`, transformOrigin: '50% 100%', filter: 'drop-shadow(0 10px 16px rgba(0,0,0,.6))'}} />; })}</>;
 };
+// v61 (user 2026-12-11, GoatL/M): the players touch (bigger photos, tighter grid) and SLIDE up into place, then slide back down out
+const PYR_T: [number, number][] = [[-345, 0], [-115, 0], [115, 0], [345, 0], [-230, -165], [0, -165], [230, -165], [0, -330]];
+const PyramidSlide = ({o, at, files}: {o: number; at: number; files: string[]}) => {
+  const dur = 2000;
+  if (o < at || o >= at + dur) return null;
+  const W = 345, H = (W * 436) / 600, inMs = 300, outMs = 320;
+  const order = files.map((f, i) => ({f, i})).sort((a, b) => PYR_T[a.i][1] - PYR_T[b.i][1]);
+  return <div style={{position: 'absolute', left: 0, top: 0, width: BW, height: BH, overflow: 'hidden'}}>{order.map(({f, i}) => {
+    const [dx, dy] = PYR_T[i], top = BH / 2 + 90 + dy - H / 2, drop = BH - top + 20;
+    const t0 = at + i * 80, t1 = at + dur - outMs - (7 - i) * 25;
+    if (o < t0) return null;
+    const ein = Math.min(1, (o - t0) / inMs), up = 1 - Math.pow(1 - ein, 3);
+    const eout = o > t1 ? Math.min(1, (o - t1) / outMs) : 0, down = eout * eout;
+    const y = (1 - up) * drop + down * drop;
+    return <Img key={i} src={staticFile(f)} style={{position: 'absolute', left: BW / 2 + dx - W / 2, top, width: W, height: H, objectFit: 'contain',
+      transform: `translateY(${y}px)`, filter: 'drop-shadow(0 10px 16px rgba(0,0,0,.6))'}} />; })}</div>;
+};
 const BigMeme = ({o, at, to, img}: {o: number; at: number; to: number; img: string}) => (o < at || o >= to ? null
   : <div style={{position: 'absolute', left: 90, right: 90, top: 150, bottom: 150, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
       <Img src={staticFile(`memes/${img}`)} style={{width: '100%', height: '100%', objectFit: 'contain', filter: 'drop-shadow(0 0 0 #222) drop-shadow(0 10px 24px rgba(0,0,0,.45))'}} /></div>);
@@ -361,7 +378,7 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
     {m.money !== undefined && !v.white && <Rain o={o} at={m.money} to={m.money + 1600} code="1f4b5" n={14} />}
     {memes.map((q, j) => v.blk ? <FullMeme key={j} o={o} at={q.at} to={q.at + q.ms} img={`memes/${q.img}`} /> : v.white ? <BigMeme key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} /> : <MemeBox key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} left={j % 2 === 0} style={v.meme} />)}
     {castOn ? <Rise o={o} at={0} dur={castDur} files={v.cast!} side={0} /> : null}
-    {people.map((p, j) => v.pyramid && p.files.length > 1 ? <Pyramid key={`p${j}`} o={o} at={p.at} files={p.files} /> : v.center && p.files.length > 1 ? <Sticks key={`p${j}`} o={o} at={v.open === 'question' ? Math.max(p.at, 1750) : p.at} dur={(p as {dur?: number}).dur ?? 2600} files={p.files} /> : <Rise key={`p${j}`} o={o} at={p.at} dur={(p as {dur?: number}).dur ?? (p.files.length > 1 ? 2200 : 1900)} files={p.files} side={j + 1} />)}
+    {people.map((p, j) => v.pyramid && p.files.length > 1 ? (v.pyrSlide ? <PyramidSlide key={`p${j}`} o={o} at={p.at} files={p.files} /> : <Pyramid key={`p${j}`} o={o} at={p.at} files={p.files} />) : v.center && p.files.length > 1 ? <Sticks key={`p${j}`} o={o} at={v.open === 'question' ? Math.max(p.at, 1750) : p.at} dur={(p as {dur?: number}).dur ?? 2600} files={p.files} /> : <Rise key={`p${j}`} o={o} at={p.at} dur={(p as {dur?: number}).dur ?? (p.files.length > 1 ? 2200 : 1900)} files={p.files} side={j + 1} />)}
     {cuts53.map((c, j) => <FullMeme key={`c${j}`} o={o} at={c.at} to={c.at + 1500} img={c.file} tint={c.tint} cutout />)}
     {myA && mute.length > 0 && o >= mute[0][0] && o < m.tl0 && <>
       {o < mute[0][1] && (() => { const r = camRect(cam, o); const tr = s.track as unknown as {stepMs: number; fromMs: number; M: number[][]};
@@ -909,3 +926,7 @@ export const V60: [string, Spec, Var][] = Object.entries(Q60S).map(([id, q]) => 
   return [`V60${id}`, sp, v];
 });
 export const V60_COMPS: [string, () => JSX.Element, number][] = V60.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// v61 (user 2026-12-11): GoatL and GoatM again, the pyramid players touching and sliding up / sliding back down
+export const V61: [string, Spec, Var][] = V60.filter(([id]) => id !== 'V60GoatK').map(([id, s, v]) => [id.replace('V60', 'V61'), s, {...v, pyrSlide: true}]);
+export const V61_COMPS: [string, () => JSX.Element, number][] = V61.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
