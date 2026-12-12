@@ -376,3 +376,7 @@
 
 ## v62 (rule from here on: no "NBA GOAT" and no Tlaw in titles)
 - GoatM: This Dude Really Picked Him Over Everyone 🤣
+
+## v63
+- GoatN: Bro Really Said His Name With Confidence 😭
+- GoatO: Nobody At The Table Saw This Answer Coming 💀

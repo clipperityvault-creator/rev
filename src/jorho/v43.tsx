@@ -36,7 +36,7 @@ type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number
   blk?: boolean; spd?: number;
   // v55 (user 2026-12-07): centre sticker collage; not every edit opens with a rewind — the hand-off after the cold open
   // and a device over the thinking pause change per version
-  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup' | 'flash'; muteOut?: [number, number][]; pyramid?: boolean; pyrSlide?: boolean; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; collageAt?: number; fxAdd?: [number, string, number, number?][]};
+  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup' | 'flash'; muteOut?: [number, number][]; pyramid?: boolean; pyrSlide?: boolean; revFx?: 'heartbeat' | 'glitch'; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; collageAt?: number; fxAdd?: [number, string, number, number?][]};
 // fresh memes for v44 (never used in an earlier batch); each keeps its own sound
 const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: number}> = {
   nick: {img: 'nick.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, leopoint: {img: 'leopoint.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
@@ -65,6 +65,7 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   yallgot: {img: 'yallgot.jpg', sfx: 'meme-dundun', vol: 0.35, ms: 1400},
   disappointed: {img: 'disappointed.jpg', sfx: 'bruh', vol: 0.4, ms: 1400}, unsettledtom: {img: 'unsettledtom.jpg', sfx: 'record-scratch', vol: 0.35, ms: 1400},
   undertaker: {img: 'undertaker.jpg', sfx: 'mg-boom', vol: 0.35, ms: 1500},
+  spongeimagine: {img: 'spongeimagine.jpg', sfx: 'anime-wow', vol: 0.32, ms: 1400}, grandma: {img: 'grandma.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
   pigeon: {img: 'pigeon.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, skeleton: {img: 'skeleton.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
   mockingsponge: {img: 'mockingsponge.jpg', sfx: 'record-scratch', vol: 0.35, ms: 1200}, pawnstars: {img: 'pawnstars.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
   sleepingshaq: {img: 'sleepingshaq.jpg', sfx: 'spongebob-boowomp', vol: 0.4, ms: 1300}, wheremonkey: {img: 'wheremonkey.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
@@ -292,6 +293,12 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
   const whip = cuts.find((t) => o >= t && o < t + 170);
   if (whip !== undefined && has('whip')) { const k = 1 - (o - whip) / 170; tf += ` translateX(${k * 90}px)`; fl.push(`blur(${k * 9}px)`); }
   if (has('bwReveal') && rv !== undefined && o >= rv - 1300 && o < rv) fl.push('grayscale(1) contrast(1.15)');
+  // v63: the build-up before the name, instead of the black closing vignette
+  const revK = rv !== undefined && v.revFx && o >= rv - m.rise && o < rv ? (o - rv + m.rise) / m.rise : undefined;
+  const beat = revK !== undefined ? Math.pow(Math.max(0, Math.sin((o / 1000) * Math.PI * 2 * 1.4)), 6) : 0;
+  const gR = revK !== undefined ? ((Math.floor(o / 50) * 9301 + 49297) % 233280) / 233280 : 0;
+  if (revK !== undefined && v.revFx === 'heartbeat') tf += ` scale(${1 + 0.04 * beat * (0.4 + revK)})`;
+  if (revK !== undefined && v.revFx === 'glitch') { tf += ` translateX(${(gR - 0.5) * 44 * revK}px)`; fl.push(`drop-shadow(${12 * revK}px 0 0 rgba(255,0,70,.7)) drop-shadow(${-12 * revK}px 0 0 rgba(0,240,255,.7))`); if (gR > 0.82) fl.push('brightness(1.45) contrast(1.35)'); }
   const tintNow = s.tints.find(([t]) => o >= t && o < t + 300);
   if (has('bloom') && tintNow) fl.push(`brightness(${1.25 - 0.25 * (o - tintNow[0]) / 300}) saturate(1.3)`);
   if (has('vhs')) fl.push('saturate(1.15) contrast(1.05)');
@@ -357,6 +364,8 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
         ...(v.trans === 'flash' && m.tl0 > 0 ? [sfx('camera-shutter', m.tl0 - 40, 0.5)] : []),
         ...(myA ? [sfx('jorho-beep', mute[0][0], 0.5, mute[0][1] - mute[0][0]), sfx('camera-shutter', m.tl0 - 40, 0.45)] : []),
         ...(v.fxAdd ?? []).map(([at, file, vol, ms]) => sfx(file, at + m.tl0, vol, ms)),
+        ...(v.revFx === 'heartbeat' && rv !== undefined ? [sfx('heartbeat-loud', rv - m.rise, 0.5, m.rise)] : []),
+        ...(v.revFx === 'glitch' && rv !== undefined ? [sfx('meme-radio', rv - m.rise, 0.3, m.rise)] : []),
         ...cuts53.map((c) => sfx('meme-impact', c.at, 0.35)),
         ...(v.trans === 'earlier' && m.tl0 > 0 ? [sfx('fast-whoosh', m.tl0, 0.4)] : v.trans === 'backup' && m.tl0 > 0 ? [sfx('record-scratch', m.tl0, 0.4)] : []),
         ...(pz && v.pauseFx === 'countdown' ? [0, 1, 2].map((j) => sfx('jorho-ting', pz[0] + (j * (pz[1] - pz[0])) / 3, 0.45)) : []),
@@ -369,7 +378,10 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
     {has('vhs') && <AbsoluteFill style={{background: 'repeating-linear-gradient(0deg, rgba(0,0,0,.13) 0 2px, transparent 2px 5px)'}} />}
     {has('vignette') && <AbsoluteFill style={{background: 'radial-gradient(ellipse at 50% 45%, transparent 52%, rgba(0,0,0,.5) 100%)'}} />}
     {leak !== undefined && <AbsoluteFill style={{mixBlendMode: 'screen', background: `radial-gradient(circle at ${-10 + 120 * ((o - leak) / 520)}% 30%, rgba(255,150,40,${0.7 * (1 - (o - leak) / 520)}), transparent 55%)`}} />}
-    {rv !== undefined && o >= rv - m.rise && o < rv + 120 && <AbsoluteFill style={{background: `radial-gradient(ellipse 70% 60% at 50% 42%, transparent ${45 - 25 * Math.min(1, (o - rv + m.rise) / m.rise)}%, rgba(0,0,0,${0.85 * Math.min(1, (o - rv + m.rise) / m.rise)}) 100%)`}} />}
+    {revK !== undefined && v.revFx === 'heartbeat' && <AbsoluteFill style={{background: `radial-gradient(ellipse 72% 62% at 50% 45%, transparent 52%, rgba(255,20,45,${Math.min(0.75, 0.6 * beat * (0.35 + revK))}) 100%)`}} />}
+    {revK !== undefined && v.revFx === 'glitch' && <AbsoluteFill style={{background: 'repeating-linear-gradient(0deg, rgba(255,255,255,.08) 0 2px, transparent 2px 6px)'}}>
+      {gR > 0.55 && <div style={{position: 'absolute', left: 0, right: 0, top: `${gR * 85}%`, height: 30 + 60 * revK, background: gR > 0.75 ? 'rgba(0,240,255,.35)' : 'rgba(255,0,90,.35)', mixBlendMode: 'screen'}} />}</AbsoluteFill>}
+    {!v.revFx && rv !== undefined && o >= rv - m.rise && o < rv + 120 && <AbsoluteFill style={{background: `radial-gradient(ellipse 70% 60% at 50% 42%, transparent ${45 - 25 * Math.min(1, (o - rv + m.rise) / m.rise)}%, rgba(0,0,0,${0.85 * Math.min(1, (o - rv + m.rise) / m.rise)}) 100%)`}} />}
     {m.tl0 > 0 && (v.trans ?? 'rewind') === 'rewind' && o >= m.tl0 && o < m.tl0 + 550 && (v.open === 'teaseAfter'
       ? <AbsoluteFill style={{background: 'repeating-linear-gradient(0deg, rgba(255,255,255,.12) 0 3px, transparent 3px 9px)'}}>
           <div style={{position: 'absolute', left: 50, top: 50, fontFamily: MONT, fontWeight: 800, fontSize: 80, color: '#fff', textShadow: '3px 0 #f0f, -3px 0 #0ff'}}>◀◀ REWIND</div></AbsoluteFill>
@@ -895,7 +907,7 @@ export const V59_COMPS: [string, () => JSX.Element, number][] = V59.map(([id, s,
 // ==== v60 (user 2026-12-11): three more Goat edits, same style (bars, fonts, pyramid of 8, fast song, pitched voices), each a
 // different CUT, and the title never names him (Bro / This Guy / This Dude). seq in the base Goat timeline.
 type Q60 = {seq: [number, number][]; tl0?: number; title: [string, string]; song: string; drop: number; players: string[]; meme: string;
-  memeOn: (at: (re: RegExp) => number) => number; stutter?: boolean};
+  memeOn: (at: (re: RegExp) => number) => number; stutter?: boolean; extra?: Partial<Var>; rvOn?: (at: (re: RegExp) => number) => number};
 const Q60S: Record<string, Q60> = {
   // the table crying laughing as a cold open → camera flash → question, pause, answer, laughs, "I could feel the tension"
   GoatK: {seq: [[12000, 13700], [0, 3950], [5700, 16030]], tl0: 1700, title: ['Bro\'s *NBA GOAT* Answer Had Everyone _Crying_', '1f62d'], song: 'montagem-miau', drop: 7.25,
@@ -907,7 +919,7 @@ const Q60S: Record<string, Q60> = {
   GoatM: {seq: [[10540, 16030], [0, 3950], [4470, 10540]], title: ['This Dude\'s *NBA GOAT* Pick Is _Not Real_', '1f923'], song: 'matushka-ultrafunk', drop: 30.25,
     players: ['beal', 'ingram', 'garland', 'herro', 'sengun', 'jgreen', 'fwagner', 'poole'], meme: 'undertaker', memeOn: (at) => at(/^player$/) + 1900},
 };
-export const V60: [string, Spec, Var][] = Object.entries(Q60S).map(([id, q]) => {
+const mk60 = (id: string, q: Q60, pre = 'V60'): [string, Spec, Var] => {
   const k = V41_CFG.find(([x]) => x === 'V41Goat')![1], base = VARS.V41Goat, T0 = q.tl0 ?? 0;
   const sp0 = v36(k.base, {...k.c, keep: q.seq, reveal: undefined, clean: true, memeSeed: k.seed, memeFirst: k.first});
   const keepT = (t: number) => t >= T0;
@@ -923,8 +935,10 @@ export const V60: [string, Spec, Var][] = Object.entries(Q60S).map(([id, q]) => 
     memeAt: [[q.memeOn(at) - T0, q.meme]], collage: [/^goat$/i, q.players.map((n) => `people/${n}_espn.png`)],
     trans: T0 > 0 ? 'flash' : undefined,
     fxAdd: [[player + 500 - T0, 'clock-tick', 0.3, Math.max(600, gotta - player - 600)], ...(q.stutter ? matt.slice(0, -1) : matt.slice(0, 1)).filter((t) => t > T0 + 300).map((t) => [t - 40 - T0, 'camera-shutter', 0.4] as [number, string, number])]};
-  return [`V60${id}`, sp, v];
-});
+  if (q.rvOn) sp.meta = {...sp.meta!, rv: q.rvOn(at)};
+  return [`${pre}${id}`, sp, {...v, ...(q.extra ?? {})}];
+};
+export const V60: [string, Spec, Var][] = Object.entries(Q60S).map(([id, q]) => mk60(id, q));
 export const V60_COMPS: [string, () => JSX.Element, number][] = V60.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
 
 // v61 (user 2026-12-11): GoatL and GoatM again, the pyramid players touching and sliding up / sliding back down
@@ -934,3 +948,18 @@ export const V61_COMPS: [string, () => JSX.Element, number][] = V61.map(([id, s,
 // v62 (user 2026-12-11): from GoatM on, the title never says "NBA GOAT" (nor Tlaw); GoatM again with the new title
 export const V62: [string, Spec, Var][] = V61.filter(([id]) => id === 'V61GoatM').map(([, s, v]) => ['V62GoatM', s, {...v, title: ['This Dude Really Picked *Him* Over _Everyone_', '1f923'], emojis: ['1f923']}]);
 export const V62_COMPS: [string, () => JSX.Element, number][] = V62.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// ==== v63 (user 2026-12-12): two more, new cuts and different video effects; the build-up before the name is no longer the
+// black closing vignette (GoatN: red heartbeat pulse, GoatO: glitch). Titles never say NBA GOAT or Tlaw.
+const Q63S: Record<string, Q60> = {
+  // question → the pause → "gotta be…" → cut to the table already dying → THEN the name → laughs → "tension"
+  GoatN: {seq: [[0, 3950], [5310, 10540], [12300, 13300], [10540, 16030]], title: ['Bro Really Said *His Name* With _Confidence_', '1f62d'], song: 'montagem-tomada', drop: 10.25,
+    players: ['barrett', 'brogdon', 'cwhite', 'dinwiddie', 'giddey', 'hield', 'jjohnson', 'kcp'], meme: 'spongeimagine', memeOn: (at) => at(/^man$/) + 450, rvOn: (at) => at(/^Matthew$/) - 150,
+    extra: {revFx: 'heartbeat', vfx: ['wobble'], pyrSlide: true}},
+  // question → the pause → "I could feel the tension" dropped INTO the pause → the answer → the laughs
+  GoatO: {seq: [[0, 3950], [4080, 7030], [14600, 15600], [7000, 14600]], title: ['Nobody At The Table Saw *This Answer* _Coming_', '1f480'], song: 'brazilian-phonk-mano', drop: 18.5,
+    players: ['kmurray', 'oubre', 'portis', 'quickley', 'reaves', 'tharris', 'valanciunas', 'mccollum'], meme: 'grandma', memeOn: (at) => at(/^man$/) + 500, rvOn: (at) => at(/^Matthew$/) - 150,
+    extra: {revFx: 'glitch', vfx: ['shakePunch'], pyrSlide: true}},
+};
+export const V63: [string, Spec, Var][] = Object.entries(Q63S).map(([id, q]) => mk60(id, q, 'V63'));
+export const V63_COMPS: [string, () => JSX.Element, number][] = V63.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
