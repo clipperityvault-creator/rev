@@ -380,3 +380,8 @@
 ## v63
 - GoatN: Bro Really Said His Name With Confidence 😭
 - GoatO: Nobody At The Table Saw This Answer Coming 💀
+
+## v64 (new looks: Bangers yellow/cyan/orange, Anton ice-blue/pink/yellow, Bungee amber/purple/mint; new pop-ups: reel band, card arc, orbs)
+- GoatP: The Table Lost It Over This One Name 😭
+- GoatQ: This Guy Had Every Legend… And Chose Him 💀
+- GoatR: Bro Thought About It And Still Said This 🤣

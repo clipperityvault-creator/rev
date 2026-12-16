@@ -18,6 +18,9 @@ import CU56 from './data/cu56.json';
 import {timeline, type Track} from '../e3/kit';
 import {wordsFrom} from './kit';
 loadFont({family: 'Lilita One', url: staticFile('fonts/lilita-one-400-normal.woff2'), weight: '400'});
+loadFont({family: 'G Bangers', url: staticFile('fonts/bangers-400-normal.woff2'), weight: '400'});
+loadFont({family: 'G Anton', url: staticFile('fonts/anton-400-normal.woff2'), weight: '400'});
+loadFont({family: 'G Bungee', url: staticFile('fonts/bungee-400-normal.woff2'), weight: '400'});
 
 type Open = 'tease' | 'teaseAfter' | 'zoom' | 'cast' | 'memeOpen' | 'question' | 'flash' | 'glitch';
 type Vfx = 'rgbPunch' | 'shakePunch' | 'wobble' | 'whip' | 'leak' | 'grain' | 'vhs' | 'vignette' | 'bloom' | 'bwReveal';
@@ -36,7 +39,7 @@ type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number
   blk?: boolean; spd?: number;
   // v55 (user 2026-12-07): centre sticker collage; not every edit opens with a rewind — the hand-off after the cold open
   // and a device over the thinking pause change per version
-  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup' | 'flash'; muteOut?: [number, number][]; pyramid?: boolean; pyrSlide?: boolean; revFx?: 'heartbeat' | 'glitch'; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; collageAt?: number; fxAdd?: [number, string, number, number?][]};
+  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup' | 'flash'; muteOut?: [number, number][]; pyramid?: boolean; pyrSlide?: boolean; look?: 'bangers' | 'anton' | 'bungee'; pop?: 'strip' | 'fan' | 'orbs'; revFx?: 'heartbeat' | 'glitch'; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; collageAt?: number; fxAdd?: [number, string, number, number?][]};
 // fresh memes for v44 (never used in an earlier batch); each keeps its own sound
 const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: number}> = {
   nick: {img: 'nick.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, leopoint: {img: 'leopoint.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
@@ -65,6 +68,8 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   yallgot: {img: 'yallgot.jpg', sfx: 'meme-dundun', vol: 0.35, ms: 1400},
   disappointed: {img: 'disappointed.jpg', sfx: 'bruh', vol: 0.4, ms: 1400}, unsettledtom: {img: 'unsettledtom.jpg', sfx: 'record-scratch', vol: 0.35, ms: 1400},
   undertaker: {img: 'undertaker.jpg', sfx: 'mg-boom', vol: 0.35, ms: 1500},
+  thinking: {img: 'thinking.jpg', sfx: 'jeopardy-think', vol: 0.3, ms: 1500}, gravedance: {img: 'gravedance.jpg', sfx: 'sitcom-laugh', vol: 0.35, ms: 1500},
+  cmon: {img: 'cmon.jpg', sfx: 'meme-bonk', vol: 0.4, ms: 1300},
   spongeimagine: {img: 'spongeimagine.jpg', sfx: 'anime-wow', vol: 0.32, ms: 1400}, grandma: {img: 'grandma.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
   pigeon: {img: 'pigeon.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, skeleton: {img: 'skeleton.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
   mockingsponge: {img: 'mockingsponge.jpg', sfx: 'record-scratch', vol: 0.35, ms: 1200}, pawnstars: {img: 'pawnstars.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
@@ -186,18 +191,35 @@ const LilitaCaps = ({o, words, y, emo}: {o: number; words: Word[]; y: number; em
 };
 // v53 reference captions: one small lowercase word, white / green / yellow, thin black outline
 const RCOL: Record<string, string> = {'#21F5E6': '#3DF53D', '#F9FC35': '#FFE135'};
-const RefCaps = ({o, words, y, hide = []}: {o: number; words: Word[]; y: number; hide?: [number, number][]}) => {
+// v64 (user 2026-12-16): new title / caption looks — other fonts and colours, same black bars
+type Look = {tf: string; ts: number; lh: number; up: boolean; ls: number; main: string; g: string; r: string; cf: string; cs: number; cMain: string; cHi: string; cUp: boolean};
+const LOOKS: Record<string, Look> = {
+  bangers: {tf: 'G Bangers', ts: 70, lh: 74, up: false, ls: 2, main: '#FFE600', g: '#00E5FF', r: '#FF7A00', cf: 'G Bangers', cs: 84, cMain: '#FFE600', cHi: '#00E5FF', cUp: true},
+  anton: {tf: 'G Anton', ts: 60, lh: 70, up: true, ls: 1, main: '#BDF3FF', g: '#FF3EA5', r: '#FFE600', cf: 'G Anton', cs: 74, cMain: '#BDF3FF', cHi: '#FF3EA5', cUp: true},
+  bungee: {tf: 'G Bungee', ts: 48, lh: 62, up: false, ls: 0, main: '#FFB000', g: '#B57BFF', r: '#00FF94', cf: 'G Bungee', cs: 60, cMain: '#FFB000', cHi: '#B57BFF', cUp: false},
+};
+const RefCaps = ({o, words, y, hide = [], look}: {o: number; words: Word[]; y: number; hide?: [number, number][]; look?: string}) => {
   const ws = [...words].sort((p, q) => p.at - q.at);
   let i = -1; ws.forEach((w, j) => { if (o >= w.at) i = j; });
   if (i < 0 || o > Math.min(ws[i + 1]?.at ?? Infinity, ws[i].at + 1300)) return null; // a word never hangs over a silence
-  const w = ws[i];
+  const w = ws[i], L = look ? LOOKS[look] : undefined;
+  if (L) { const k = Math.min(1, (o - w.at) / 80), txt = hide.some(([p, q]) => w.at >= p - 100 && w.at < q) ? '???' : w.text.replace(/[.,!?]$/, '');
+    return <div style={{position: 'absolute', left: 30, right: 30, top: y - L.cs / 2, textAlign: 'center', transform: `scale(${0.8 + 0.2 * k}) rotate(${look === 'bangers' ? -3 : 0}deg)`}}>
+      <span style={{fontFamily: L.cf, fontSize: L.cs, letterSpacing: L.ls, color: RCOL[w.color] ? L.cHi : L.cMain, WebkitTextStroke: '9px #000', paintOrder: 'stroke fill', textShadow: '0 6px 0 #000',
+        textTransform: L.cUp ? 'uppercase' : 'lowercase'}}>{txt}</span></div>; }
   return <div style={{position: 'absolute', left: 30, right: 30, top: y - 34, textAlign: 'center'}}>
     <span style={{fontFamily: MONT, fontWeight: 800, fontSize: 60, color: RCOL[w.color] ?? '#fff', WebkitTextStroke: '8px #000', paintOrder: 'stroke fill', textShadow: '0 3px 6px rgba(0,0,0,.6)'}}>{hide.some(([p, q]) => w.at >= p - 100 && w.at < q) ? '???' : w.text.toLowerCase().replace(/[.,!?]$/, '')}</span>
   </div>;
 };
 // v54 reference (NT edit): Title Case white title, *green* and _red_ words, emoji glued to the last word
-const RefTitle = ({text, emoji}: {text: string; emoji: string}) => {
+const RefTitle = ({text, emoji, look}: {text: string; emoji: string; look?: string}) => {
   const parts = text.split(/(\*[^*]+\*|_[^_]+_)/).filter(Boolean);
+  const L = look ? LOOKS[look] : undefined;
+  if (L) { const lc = (p: string) => (p.startsWith('*') ? L.g : p.startsWith('_') ? L.r : L.main), cl = (p: string) => (p.startsWith('*') || p.startsWith('_') ? p.slice(1, -1) : p);
+    return <div style={{fontFamily: L.tf, fontSize: L.ts, lineHeight: `${L.lh}px`, letterSpacing: L.ls, textTransform: L.up ? 'uppercase' : undefined, textAlign: 'center', maxWidth: 980}}>
+      {parts.map((p, i) => <span key={i} style={{color: lc(p), whiteSpace: i === parts.length - 1 ? 'nowrap' : undefined}}>{cl(p)}
+        {i === parts.length - 1 && <Img src={staticFile(`emoji-ios/${emoji}.png`)} style={{width: L.ts * 0.85, height: L.ts * 0.85, verticalAlign: `-${L.ts * 0.12}px`, marginLeft: 8}} />}</span>)}
+    </div>; }
   const col = (p: string) => (p.startsWith('*') ? '#3DF53D' : p.startsWith('_') ? '#FF2A2A' : '#fff');
   const clean = (p: string) => (p.startsWith('*') || p.startsWith('_') ? p.slice(1, -1) : p);
   return <div style={{fontFamily: MONT, fontWeight: 800, fontSize: 56, lineHeight: '64px', textAlign: 'center', maxWidth: 960}}>
@@ -252,6 +274,46 @@ const PyramidSlide = ({o, at, files}: {o: number; at: number; files: string[]}) 
     const y = (1 - up) * drop + down * drop;
     return <Img key={i} src={staticFile(f)} style={{position: 'absolute', left: BW / 2 + dx - W / 2, top, width: W, height: H, objectFit: 'contain',
       transform: `translateY(${y}px)`, filter: 'drop-shadow(0 10px 16px rgba(0,0,0,.6))'}} />; })}</div>;
+};
+// v64 pop-ups (user 2026-12-16: "don't use the same pop ups"): a scrolling reel band, a dealt trading-card fan, flipping orbs
+const Strip = ({o, at, files}: {o: number; at: number; files: string[]}) => {
+  const dur = 2000, t = o - at;
+  if (t < 0 || t >= dur) return null;
+  const k = Math.min(1, t / 160) * (t > dur - 180 ? (dur - t) / 180 : 1), W = 380, H = (W * 436) / 600, step = W + 10, speed = ((files.length - 1) * step - BW / 2 + W / 2) / dur;
+  const top = BH / 2 + 40 - H / 2 - 14;
+  return <div style={{position: 'absolute', left: 0, top, width: BW, height: H + 28, overflow: 'hidden', transform: `scaleY(${k})`,
+    background: 'linear-gradient(90deg, rgba(255,230,0,.92), rgba(255,122,0,.92))', boxShadow: '0 12px 30px rgba(0,0,0,.5)', borderTop: '6px solid #000', borderBottom: '6px solid #000'}}>
+    {files.map((f, i) => <Img key={i} src={staticFile(f)} style={{position: 'absolute', left: 30 + i * step - speed * t, top: 14, width: W, height: H, objectFit: 'contain', filter: 'drop-shadow(0 8px 10px rgba(0,0,0,.45))'}} />)}
+  </div>;
+};
+const FANC = ['#ff3ea5', '#7a5cff', '#00a8ff', '#00c97a', '#ffaa00', '#ff4b3e'];
+// dealt trading cards on a shallow arc, every face visible
+const Fan = ({o, at, files}: {o: number; at: number; files: string[]}) => {
+  const dur = 2000;
+  if (o < at || o >= at + dur) return null;
+  const n = files.length, W = 168, H = 236, gap = 6;
+  return <>{files.map((f, i) => { const t0 = at + i * 100;
+    if (o < t0) return null;
+    const c = i - (n - 1) / 2, x = Math.min(1, (o - t0) / 260), e = 1 - Math.pow(1 - x, 3), out = o > at + dur - 260 ? (o - (at + dur - 260)) / 260 : 0;
+    const left = BW / 2 + c * (W + gap) - W / 2, top = BH / 2 - H / 2 - 40 + c * c * 9;
+    return <div key={i} style={{position: 'absolute', left, top, width: W, height: H, borderRadius: 18, overflow: 'hidden', border: '4px solid #FFD54A',
+      background: `linear-gradient(165deg, ${FANC[i % FANC.length]} 0%, #111 95%)`, boxShadow: '0 12px 22px rgba(0,0,0,.55)',
+      transform: `translateY(${(1 - e) * 700 + out * out * 800}px) rotate(${c * 4 * e + (1 - e) * 25}deg)`}}>
+      <Img src={staticFile(f)} style={{position: 'absolute', left: -40, bottom: 0, width: W + 80, height: H * 0.8, objectFit: 'contain', objectPosition: '50% 100%'}} /></div>; })}</>;
+};
+const ORB: [number, number][] = [[-300, -150], [0, -150], [300, -150], [-300, 150], [0, 150], [300, 150]];
+const Orbs = ({o, at, files}: {o: number; at: number; files: string[]}) => {
+  const dur = 2000;
+  if (o < at || o >= at + dur) return null;
+  const D = 260;
+  return <>{files.map((f, i) => { const t0 = at + i * 110;
+    if (o < t0) return null;
+    const e = Math.min(1, (o - t0) / 280), sc = o > at + dur - 200 ? (at + dur - o) / 200 : 1, [dx, dy] = ORB[i % ORB.length];
+    return <div key={i} style={{position: 'absolute', left: BW / 2 + dx - D / 2, top: BH / 2 + 40 + dy - D / 2, width: D, height: D, borderRadius: '50%', padding: 9,
+      background: 'conic-gradient(#ff3ea5, #ffb000, #00e08a, #00c2ff, #7a5cff, #ff3ea5)', boxShadow: '0 12px 24px rgba(0,0,0,.55)',
+      transform: `perspective(900px) rotateY(${(1 - e) * 90}deg) scale(${sc})`}}>
+      <div style={{width: '100%', height: '100%', borderRadius: '50%', overflow: 'hidden', position: 'relative', background: 'radial-gradient(circle at 50% 35%, #3a3a3a, #050505)'}}>
+        <Img src={staticFile(f)} style={{position: 'absolute', left: '-22%', top: '6%', width: '144%', height: 'auto'}} /></div></div>; })}</>;
 };
 const BigMeme = ({o, at, to, img}: {o: number; at: number; to: number; img: string}) => (o < at || o >= to ? null
   : <div style={{position: 'absolute', left: 90, right: 90, top: 150, bottom: 150, display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
@@ -341,7 +403,7 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
   const spd = v.spd ?? 1;
   const songFrom = v.drop !== undefined && rv !== undefined ? Math.max(0, (v.drop * 1000) / spd - rv) : ((v.from ?? 0) * 1000) / spd;
   return <Frame o={o} top={v.title?.[0] ?? s.top} noIntro={noIntro} emoji={v.title?.[1] ?? EMO.get(s)} bg={v.white && !v.blk ? '#fff' : 'black'}
-    title={v.blk ? <RefTitle text={v.title?.[0] ?? s.top} emoji={v.title?.[1] ?? '1f480'} /> : v.white ? <WhiteTitle text={v.title?.[0] ?? s.top} emojis={v.emojis ?? ['1f62d']} /> : undefined}
+    title={v.blk ? <RefTitle text={v.title?.[0] ?? s.top} emoji={v.title?.[1] ?? '1f480'} look={v.look} /> : v.white ? <WhiteTitle text={v.title?.[0] ?? s.top} emojis={v.emojis ?? ['1f62d']} /> : undefined}
     over={<>
       {v.white && (v.wait || v.cta) && (() => {
         const after = rv === undefined ? o > s.tl.total * 0.6 : o >= rv + 700;
@@ -351,7 +413,7 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
         return <div style={{position: 'absolute', left: 0, right: 0, top: 1560, display: 'flex', justifyContent: 'center', transform: `scale(${0.9 + 0.1 * k})`}}>
           <WhiteTitle text={line[0]} emojis={[line[1]]} fs={52} /></div>;
       })()}
-      {v.blk ? <RefCaps o={o} words={s.words} y={1250} hide={mute} /> : v.cap === 'lilita' ? <LilitaCaps o={o} words={s.words} y={1180} emo={v.capEmoji ?? []} /> : v.cap === 'teen' ? <TeenCaps o={o} words={s.words} y={s.wordY} /> : <OneWord o={o} words={s.words} y={s.wordY} />}
+      {v.blk ? <RefCaps o={o} words={s.words} y={1250} hide={mute} look={v.look} /> : v.cap === 'lilita' ? <LilitaCaps o={o} words={s.words} y={1180} emo={v.capEmoji ?? []} /> : v.cap === 'teen' ? <TeenCaps o={o} words={s.words} y={s.wordY} /> : <OneWord o={o} words={s.words} y={s.wordY} />}
       <SpeechTrack src={s.src} tl={s.tl} mute={mute} pitch={v.pitch} />
       <Music file={`${v.song}${spd !== 1 ? '-su' : ''}.mp3`} songFrom={songFrom} level={(t) => (s.musicLevel ? s.musicLevel(t) : s.music.level) * songG * Math.min(1, (s.tl.total - t) / 400)} />
       <SfxTrack list={[
@@ -359,7 +421,7 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
         ...(v.open === 'zoom' ? [sfx('fast-whoosh', 0, 0.35)] : v.open === 'glitch' ? [sfx('meme-flash', 0, 0.35)] : v.open === 'flash' ? [sfx('camera-shutter', 0, 0.45)] : v.open === 'question' ? [sfx('jorho-pop', 150, 0.4)] : castOn ? [sfx('vine-boom', 0, 0.35)] : []),
         ...(om ? [sfx(om.sfx, 0, 0.4, 1100)] : []),
         ...s.strobes.map((t) => sfx('jorho-flash', t, 0.7)), ...s.swish.map((t) => sfx('jorho-swish', t, 0.45)), ...fx,
-        ...people.flatMap((p) => v.center && p.files.length > 1 ? p.files.map((_, i) => sfx(i ? 'jorho-pop' : 'vine-boom', (v.open === 'question' && !v.pyramid ? Math.max(p.at, 1750) : p.at) + i * (v.pyramid ? 90 : 130), i ? 0.3 : 0.3)) : [sfx('jorho-swish', p.at, 0.4)]),
+        ...people.flatMap((p) => v.center && p.files.length > 1 ? p.files.map((_, i) => sfx(i ? 'jorho-pop' : 'vine-boom', (v.open === 'question' && !v.pyramid ? Math.max(p.at, 1750) : p.at) + i * (v.pop === 'strip' ? 230 : v.pop === 'orbs' ? 110 : v.pop === 'fan' ? 100 : v.pyramid ? 90 : 130), i ? 0.3 : 0.3)) : [sfx('jorho-swish', p.at, 0.4)]),
         ...(v.memeAt ?? []).map(([at, k]) => sfx(NEW_MEMES[k].sfx, at + m.tl0, NEW_MEMES[k].vol, NEW_MEMES[k].ms + 200)),
         ...(v.trans === 'flash' && m.tl0 > 0 ? [sfx('camera-shutter', m.tl0 - 40, 0.5)] : []),
         ...(myA ? [sfx('jorho-beep', mute[0][0], 0.5, mute[0][1] - mute[0][0]), sfx('camera-shutter', m.tl0 - 40, 0.45)] : []),
@@ -390,7 +452,7 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
     {m.money !== undefined && !v.white && <Rain o={o} at={m.money} to={m.money + 1600} code="1f4b5" n={14} />}
     {memes.map((q, j) => v.blk ? <FullMeme key={j} o={o} at={q.at} to={q.at + q.ms} img={`memes/${q.img}`} /> : v.white ? <BigMeme key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} /> : <MemeBox key={j} o={o} at={q.at} to={q.at + q.ms} img={q.img} left={j % 2 === 0} style={v.meme} />)}
     {castOn ? <Rise o={o} at={0} dur={castDur} files={v.cast!} side={0} /> : null}
-    {people.map((p, j) => v.pyramid && p.files.length > 1 ? (v.pyrSlide ? <PyramidSlide key={`p${j}`} o={o} at={p.at} files={p.files} /> : <Pyramid key={`p${j}`} o={o} at={p.at} files={p.files} />) : v.center && p.files.length > 1 ? <Sticks key={`p${j}`} o={o} at={v.open === 'question' ? Math.max(p.at, 1750) : p.at} dur={(p as {dur?: number}).dur ?? 2600} files={p.files} /> : <Rise key={`p${j}`} o={o} at={p.at} dur={(p as {dur?: number}).dur ?? (p.files.length > 1 ? 2200 : 1900)} files={p.files} side={j + 1} />)}
+    {people.map((p, j) => v.pop && p.files.length > 1 ? (v.pop === 'strip' ? <Strip key={`p${j}`} o={o} at={p.at} files={p.files} /> : v.pop === 'fan' ? <Fan key={`p${j}`} o={o} at={p.at} files={p.files} /> : <Orbs key={`p${j}`} o={o} at={p.at} files={p.files} />) : v.pyramid && p.files.length > 1 ? (v.pyrSlide ? <PyramidSlide key={`p${j}`} o={o} at={p.at} files={p.files} /> : <Pyramid key={`p${j}`} o={o} at={p.at} files={p.files} />) : v.center && p.files.length > 1 ? <Sticks key={`p${j}`} o={o} at={v.open === 'question' ? Math.max(p.at, 1750) : p.at} dur={(p as {dur?: number}).dur ?? 2600} files={p.files} /> : <Rise key={`p${j}`} o={o} at={p.at} dur={(p as {dur?: number}).dur ?? (p.files.length > 1 ? 2200 : 1900)} files={p.files} side={j + 1} />)}
     {cuts53.map((c, j) => <FullMeme key={`c${j}`} o={o} at={c.at} to={c.at + 1500} img={c.file} tint={c.tint} cutout />)}
     {myA && mute.length > 0 && o >= mute[0][0] && o < m.tl0 && <>
       {o < mute[0][1] && (() => { const r = camRect(cam, o); const tr = s.track as unknown as {stepMs: number; fromMs: number; M: number[][]};
@@ -963,3 +1025,19 @@ const Q63S: Record<string, Q60> = {
 };
 export const V63: [string, Spec, Var][] = Object.entries(Q63S).map(([id, q]) => mk60(id, q, 'V63'));
 export const V63_COMPS: [string, () => JSX.Element, number][] = V63.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// ==== v64 (user 2026-12-16): three more Goat edits — the cuts can repeat (K / L / M), but new title + caption font and colours,
+// new player pop-ups (reel band, card fan, flipping orbs), new players, songs and memes; black bars and SFX stay
+const Q64S: Record<string, Q60> = {
+  GoatP: {...Q60S.GoatK, title: ['The Table Lost It Over *This* _One Name_', '1f62d'], song: 'sigma-boy', drop: 17.5,
+    players: ['bane', 'blopez', 'caruso', 'cjohnson', 'clarkson', 'dbrooks', 'dmurray', 'gobert'], meme: 'thinking', memeOn: (at) => at(/^player$/) + 1700,
+    extra: {look: 'bangers', pop: 'strip', vfx: ['shakePunch']}},
+  GoatQ: {...Q60S.GoatL, title: ['This Guy Had *Every Legend*… And Chose _Him_', '1f480'], song: 'tuca-donka', drop: 7.5,
+    players: ['hachimura', 'hart', 'hartenstein', 'jcollins', 'kuzma', 'markkanen'], meme: 'gravedance', memeOn: (at) => at(/^man$/) + 600,
+    extra: {look: 'anton', pop: 'fan', vfx: ['wobble']}},
+  GoatR: {...Q60S.GoatM, title: ['Bro Thought About It And _Still_ Said *This*', '1f923'], song: 'ego-phonk', drop: 14.5,
+    players: ['smart', 'suggs', 'turner', 'wiggins', 'avdija', 'jallen'], meme: 'cmon', memeOn: (at) => at(/^player$/) + 1900,
+    extra: {look: 'bungee', pop: 'orbs', vfx: ['rgbPunch']}},
+};
+export const V64: [string, Spec, Var][] = Object.entries(Q64S).map(([id, q]) => mk60(id, q, 'V64'));
+export const V64_COMPS: [string, () => JSX.Element, number][] = V64.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
