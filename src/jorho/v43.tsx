@@ -260,14 +260,16 @@ const Pyramid = ({o, at, files}: {o: number; at: number; files: string[]}) => {
 };
 // v61 (user 2026-12-11, GoatL/M): the players touch (bigger photos, tighter grid) and SLIDE up into place, then slide back down out
 const PYR_T: [number, number][] = [[-345, 0], [-115, 0], [115, 0], [345, 0], [-230, -165], [0, -165], [230, -165], [0, -330]];
+// 6 players: 3 / 2 / 1
+const PYR_6: [number, number][] = [[-230, 0], [0, 0], [230, 0], [-115, -165], [115, -165], [0, -330]];
 const PyramidSlide = ({o, at, files}: {o: number; at: number; files: string[]}) => {
   const dur = 2000;
   if (o < at || o >= at + dur) return null;
-  const W = 345, H = (W * 436) / 600, inMs = 300, outMs = 320;
-  const order = files.map((f, i) => ({f, i})).sort((a, b) => PYR_T[a.i][1] - PYR_T[b.i][1]);
+  const W = 345, H = (W * 436) / 600, inMs = 300, outMs = 320, PY = files.length === 6 ? PYR_6 : PYR_T, last = files.length - 1;
+  const order = files.map((f, i) => ({f, i})).sort((a, b) => PY[a.i][1] - PY[b.i][1]);
   return <div style={{position: 'absolute', left: 0, top: 0, width: BW, height: BH, overflow: 'hidden'}}>{order.map(({f, i}) => {
-    const [dx, dy] = PYR_T[i], top = BH / 2 + 90 + dy - H / 2, drop = BH - top + 20;
-    const t0 = at + i * 80, t1 = at + dur - outMs - (7 - i) * 25;
+    const [dx, dy] = PY[i], top = BH / 2 + 90 + dy - H / 2, drop = BH - top + 20;
+    const t0 = at + i * 80, t1 = at + dur - outMs - (last - i) * 25;
     if (o < t0) return null;
     const ein = Math.min(1, (o - t0) / inMs), up = 1 - Math.pow(1 - ein, 3);
     const eout = o > t1 ? Math.min(1, (o - t1) / outMs) : 0, down = eout * eout;
@@ -1041,3 +1043,8 @@ const Q64S: Record<string, Q60> = {
 };
 export const V64: [string, Spec, Var][] = Object.entries(Q64S).map(([id, q]) => mk60(id, q, 'V64'));
 export const V64_COMPS: [string, () => JSX.Element, number][] = V64.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// v65 (user 2026-12-17): GoatQ converted back to the original style — Montserrat white title with green / red words, small
+// lowercase captions, the touching slide-up pyramid (3 / 2 / 1 for its 6 players), rgb punch-ins; same cut, title, song, meme
+export const V65: [string, Spec, Var][] = V64.filter(([id]) => id === 'V64GoatQ').map(([, s, v]) => ['V65GoatQ', s, {...v, look: undefined, pop: undefined, pyramid: true, pyrSlide: true, vfx: ['rgbPunch']}]);
+export const V65_COMPS: [string, () => JSX.Element, number][] = V65.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
