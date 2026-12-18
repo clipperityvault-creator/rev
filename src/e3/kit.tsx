@@ -50,21 +50,24 @@ export const land = (o: number, at: number, kind: Land = 'up', d?: number): CSSP
 };
 
 // ---- timeline: [srcFrom, srcTo, holdMs?] in play order; hold freezes the last frame -----------------------
-export type Seg = [number, number] | [number, number, number];
+// optional 4th / 5th: playback rate (1.4 = faster) and voice tone multiplier (v66: fast + high / slow + deep)
+export type Seg = [number, number] | [number, number, number] | [number, number, number, number] | [number, number, number, number, number];
+export const segRate = (s: Seg) => (s as number[])[3] ?? 1;
+export const segTone = (s: Seg) => (s as number[])[4] ?? 1;
 export const timeline = (segs: Seg[]) => {
   const segOut: number[] = [];
   let t = 0;
-  for (const s of segs) { segOut.push(t); t += s[1] - s[0] + (s[2] ?? 0); }
+  for (const s of segs) { segOut.push(t); t += (s[1] - s[0]) / segRate(s) + (s[2] ?? 0); }
   const total = t;
   const srcAt = (o: number) => {
-    for (let i = segs.length - 1; i >= 0; i--) if (o >= segOut[i]) return Math.min(segs[i][1] - 1, segs[i][0] + o - segOut[i]);
+    for (let i = segs.length - 1; i >= 0; i--) if (o >= segOut[i]) return Math.min(segs[i][1] - 1, segs[i][0] + (o - segOut[i]) * segRate(segs[i]));
     return segs[0][0];
   };
   const out = (src: number) => {
     const i = segs.findIndex(([a, b]) => src >= a && src < b);
-    return i < 0 ? 0 : segOut[i] + src - segs[i][0];
+    return i < 0 ? 0 : segOut[i] + (src - segs[i][0]) / segRate(segs[i]);
   };
-  const playing = (o: number) => segs.some((s, i) => o >= segOut[i] && o < segOut[i] + s[1] - s[0]);
+  const playing = (o: number) => segs.some((s, i) => o >= segOut[i] && o < segOut[i] + (s[1] - s[0]) / segRate(s));
   return {segs, segOut, total, srcAt, out, playing};
 };
 export type TL = ReturnType<typeof timeline>;
@@ -109,16 +112,15 @@ export const Cam = ({c, o, behind, blur = 0, style}: {c: CamCfg; o: number; behi
   return (
     <AbsoluteFill style={{overflow: 'hidden', filter: blur ? `blur(${blur}px) brightness(${1 - 0.5 * Math.min(1, blur / 16)})` : undefined, ...style}}>
       <div style={{position: 'absolute', left: -x0 * k, top: -y0 * k, width: SRC_W * k, height: SRC_H * k, filter: c.grade}}>
-        {segs.map(([a, b, hold], i) => (
-          <Sequence key={i} from={f(segOut[i])} durationInFrames={f(segOut[i] + b - a + (hold ?? 0)) - f(segOut[i])} layout="none">
-            <Sequence durationInFrames={f(segOut[i] + b - a) - f(segOut[i])} layout="none">
-              <OffthreadVideo src={staticFile(c.src)} muted trimBefore={f(a)} style={{width: '100%', height: '100%'}} />
+        {segs.map((sg, i) => { const [a, b, hold] = sg, r = segRate(sg), len = (b - a) / r; return (
+          <Sequence key={i} from={f(segOut[i])} durationInFrames={f(segOut[i] + len + (hold ?? 0)) - f(segOut[i])} layout="none">
+            <Sequence durationInFrames={f(segOut[i] + len) - f(segOut[i])} layout="none">
+              <OffthreadVideo src={staticFile(c.src)} muted trimBefore={f(a)} playbackRate={r} style={{width: '100%', height: '100%'}} />
             </Sequence>
-            {hold ? <Sequence from={f(segOut[i] + b - a) - f(segOut[i])} layout="none">
+            {hold ? <Sequence from={f(segOut[i] + len) - f(segOut[i])} layout="none">
               <Freeze frame={0}><OffthreadVideo src={staticFile(c.src)} muted trimBefore={f(b - 40)} style={{width: '100%', height: '100%'}} /></Freeze>
             </Sequence> : null}
-          </Sequence>
-        ))}
+          </Sequence>); })}
       </div>
       {behind}
       {m && <Img src={staticFile(`${m.dir}/${String(mi).padStart(4, '0')}.png`)} style={{position: 'absolute',
@@ -186,12 +188,12 @@ export const SfxTrack = ({list}: {list: Sfx[]}) => <>{list.map((x, i) => {
     <Audio src={staticFile(`sfx/${x.file}.mp3`)} trimBefore={f(trim)} volume={(fr) => x.vol * (x.maxMs ? Math.min(1, (f(x.maxMs) - fr) / 4) : 1)} />
   </Sequence>;
 })}</>;
-export const SpeechTrack = ({src, tl, gain = 1.05, mute, pitch}: {src: string; tl: TL; gain?: number; mute?: [number, number][]; pitch?: number}) => <>{tl.segs.map(([a, b], i) => (
-  <Sequence key={i} from={f(tl.segOut[i])} durationInFrames={f(tl.segOut[i] + b - a) - f(tl.segOut[i])}>
-    <Audio src={staticFile(src)} trimBefore={f(a)} toneFrequency={pitch} volume={(fr) => { const om = ((f(tl.segOut[i]) + fr) / FPS) * 1000;
-      return (mute ?? []).some(([p, q]) => om >= p && om < q) ? 0 : Math.min(1, (fr + 1) / 2, (f(b - a) - fr) / 2) * gain; }} />
-  </Sequence>
-))}</>;
+export const SpeechTrack = ({src, tl, gain = 1.05, mute, pitch}: {src: string; tl: TL; gain?: number; mute?: [number, number][]; pitch?: number}) => <>{tl.segs.map((sg, i) => { const [a, b] = sg, r = segRate(sg), len = (b - a) / r;
+  const tone = (pitch ?? 1) * segTone(sg);
+  return <Sequence key={i} from={f(tl.segOut[i])} durationInFrames={f(tl.segOut[i] + len) - f(tl.segOut[i])}>
+    <Audio src={staticFile(src)} trimBefore={f(a)} playbackRate={r} toneFrequency={tone === 1 ? undefined : tone} volume={(fr) => { const om = ((f(tl.segOut[i]) + fr) / FPS) * 1000;
+      return (mute ?? []).some(([p, q]) => om >= p && om < q) ? 0 : Math.min(1, (fr + 1) / 2, (f(len) - fr) / 2) * gain; }} />
+  </Sequence>; })}</>;
 // music bed: songFrom = song ms playing at out 0; level(o) gives the volume
 export const Music = ({file, songFrom, level, loop}: {file: string; songFrom: number; level: (o: number) => number; loop?: boolean}) => (
   <Audio src={staticFile(`music/${file}`)} trimBefore={f(songFrom)} loop={loop} volume={(fr) => level((fr / FPS) * 1000)} />

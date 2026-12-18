@@ -385,3 +385,8 @@
 - GoatP: The Table Lost It Over This One Name 😭
 - GoatQ: This Guy Had Every Legend… And Chose Him 💀
 - GoatR: Bro Thought About It And Still Said This 🤣
+
+## v66 (voices: fast + high / slow + deep by phrase; famous memes)
+- GoatS: Bro Answered With Zero Hesitation 💀
+- GoatT: Nobody Expected That Name To Come Out 😭
+- GoatU: The Most Unhinged Pick You Will Ever Hear 🤣

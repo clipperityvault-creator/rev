@@ -15,7 +15,7 @@ import v36Music from './v36_music.json';
 import {loadFont} from '@remotion/fonts';
 import {T56} from './data/t56';
 import CU56 from './data/cu56.json';
-import {timeline, type Track} from '../e3/kit';
+import {segRate, timeline, type Seg, type Track} from '../e3/kit';
 import {wordsFrom} from './kit';
 loadFont({family: 'Lilita One', url: staticFile('fonts/lilita-one-400-normal.woff2'), weight: '400'});
 loadFont({family: 'G Bangers', url: staticFile('fonts/bangers-400-normal.woff2'), weight: '400'});
@@ -70,6 +70,9 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   undertaker: {img: 'undertaker.jpg', sfx: 'mg-boom', vol: 0.35, ms: 1500},
   thinking: {img: 'thinking.jpg', sfx: 'jeopardy-think', vol: 0.3, ms: 1500}, gravedance: {img: 'gravedance.jpg', sfx: 'sitcom-laugh', vol: 0.35, ms: 1500},
   cmon: {img: 'cmon.jpg', sfx: 'meme-bonk', vol: 0.4, ms: 1300},
+  drake: {img: 'drake.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1400}, doge: {img: 'doge.jpg', sfx: 'anime-wow', vol: 0.32, ms: 1400},
+  boyfriend: {img: 'boyfriend.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, boromir: {img: 'boromir.jpg', sfx: 'meme-dundun', vol: 0.35, ms: 1400},
+  twobuttons: {img: 'twobuttons.jpg', sfx: 'heartbeat-loud', vol: 0.4, ms: 1500}, buffdoge: {img: 'buffdoge.jpg', sfx: 'air-horn', vol: 0.3, ms: 1400},
   spongeimagine: {img: 'spongeimagine.jpg', sfx: 'anime-wow', vol: 0.32, ms: 1400}, grandma: {img: 'grandma.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
   pigeon: {img: 'pigeon.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, skeleton: {img: 'skeleton.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
   mockingsponge: {img: 'mockingsponge.jpg', sfx: 'record-scratch', vol: 0.35, ms: 1200}, pawnstars: {img: 'pawnstars.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
@@ -971,7 +974,8 @@ export const V59_COMPS: [string, () => JSX.Element, number][] = V59.map(([id, s,
 // ==== v60 (user 2026-12-11): three more Goat edits, same style (bars, fonts, pyramid of 8, fast song, pitched voices), each a
 // different CUT, and the title never names him (Bro / This Guy / This Dude). seq in the base Goat timeline.
 type Q60 = {seq: [number, number][]; tl0?: number; title: [string, string]; song: string; drop: number; players: string[]; meme: string;
-  memeOn: (at: (re: RegExp) => number) => number; stutter?: boolean; extra?: Partial<Var>; rvOn?: (at: (re: RegExp) => number) => number};
+  memeOn: (at: (re: RegExp) => number) => number; stutter?: boolean; extra?: Partial<Var>; rvOn?: (at: (re: RegExp) => number) => number;
+  rt?: RT[]; meme2?: [string, (at: (re: RegExp) => number) => number]};
 const Q60S: Record<string, Q60> = {
   // the table crying laughing as a cold open → camera flash → question, pause, answer, laughs, "I could feel the tension"
   GoatK: {seq: [[12000, 13700], [0, 3950], [5700, 16030]], tl0: 1700, title: ['Bro\'s *NBA GOAT* Answer Had Everyone _Crying_', '1f62d'], song: 'montagem-miau', drop: 7.25,
@@ -983,9 +987,33 @@ const Q60S: Record<string, Q60> = {
   GoatM: {seq: [[10540, 16030], [0, 3950], [4470, 10540]], title: ['This Dude\'s *NBA GOAT* Pick Is _Not Real_', '1f923'], song: 'matushka-ultrafunk', drop: 30.25,
     players: ['beal', 'ingram', 'garland', 'herro', 'sengun', 'jgreen', 'fwagner', 'poole'], meme: 'undertaker', memeOn: (at) => at(/^player$/) + 1900},
 };
+// v66 (user 2026-12-18): speed + pitch by what is being said — [srcFrom, srcTo, rate, tone]: fast + high (rate > 1, tone > 1)
+// or slow + deep (rate < 1, tone < 1). The spec's timeline is split at those source points and every output time is re-mapped.
+type RT = [number, number, number, number];
+const retime = (sp: Spec, rts: RT[]): Spec => {
+  const old = sp.tl, pieces: {seg: Seg; par: number}[] = [];
+  old.segs.forEach((sg, i) => { const [a, b, hold] = sg as number[];
+    const pts = [a, b, ...rts.flatMap(([p, q]) => [p, q]).filter((x) => x > a && x < b)].sort((x, y) => x - y).filter((x, j, arr) => j === 0 || x !== arr[j - 1]);
+    for (let j = 0; j < pts.length - 1; j++) { const pa = pts[j], pb = pts[j + 1], m = (pa + pb) / 2, r = rts.find(([p, q]) => m >= p && m < q);
+      pieces.push({seg: [pa, pb, j === pts.length - 2 ? hold ?? 0 : 0, r ? r[2] : 1, r ? r[3] : 1], par: i}); } });
+  const ntl = timeline(pieces.map((p) => p.seg));
+  const map = (o: number) => {
+    let i = old.segs.length - 1; while (i > 0 && o < old.segOut[i]) i--;
+    const [a, b] = old.segs[i], d = o - old.segOut[i], kids = pieces.map((p, k) => ({...p, k})).filter((p) => p.par === i);
+    if (d >= b - a) { const L = kids[kids.length - 1]; return ntl.segOut[L.k] + (L.seg[1] - L.seg[0]) / segRate(L.seg) + (d - (b - a)); }
+    const src = a + Math.max(0, d), kd = kids.find((p) => src >= p.seg[0] && src < p.seg[1]) ?? kids[0];
+    return ntl.segOut[kd.k] + (src - kd.seg[0]) / segRate(kd.seg) + Math.min(0, d);
+  };
+  const m = sp.meta;
+  return {...sp, tl: ntl, words: sp.words.map((w) => ({...w, at: map(w.at)})), shots: sp.shots.map(([t, w]) => [map(t), w] as typeof sp.shots[number]),
+    strobes: sp.strobes.map(map), beeps: sp.beeps?.map(map), tints: sp.tints.map(([t, c]) => [map(t), c] as [number, string]), swish: sp.swish.map(map),
+    fx: sp.fx?.map((x) => ({...x, at: map(x.at)})), punch: sp.punch?.map(map), capsOff: sp.capsOff?.map(([p, q]) => [map(p), map(q)] as [number, number]),
+    meta: m ? {...m, memes: m.memes.map((x) => ({...x, at: map(x.at)})), tl0: m.tl0 ? map(m.tl0) : 0, rv: m.rv !== undefined ? map(m.rv) : undefined, money: m.money !== undefined ? map(m.money) : undefined} : m};
+};
 const mk60 = (id: string, q: Q60, pre = 'V60'): [string, Spec, Var] => {
   const k = V41_CFG.find(([x]) => x === 'V41Goat')![1], base = VARS.V41Goat, T0 = q.tl0 ?? 0;
-  const sp0 = v36(k.base, {...k.c, keep: q.seq, reveal: undefined, clean: true, memeSeed: k.seed, memeFirst: k.first});
+  const sp00 = v36(k.base, {...k.c, keep: q.seq, reveal: undefined, clean: true, memeSeed: k.seed, memeFirst: k.first});
+  const sp0 = q.rt ? retime(sp00, q.rt) : sp00;
   const keepT = (t: number) => t >= T0;
   const ws = sp0.words.filter((w) => w.at >= T0), at = (re: RegExp) => ws.find((w) => re.test(w.text))?.at ?? T0;
   const matt = ws.filter((w) => /^Matthew$/.test(w.text)).map((w) => w.at);
@@ -996,7 +1024,7 @@ const mk60 = (id: string, q: Q60, pre = 'V60'): [string, Spec, Var] => {
   const player = at(/^player$/), gotta = ws.filter((w) => /^Gotta$/.test(w.text)).map((w) => w.at).find((t) => t > player) ?? player + 3000;
   const v: Var = {...base, open: 'flash', people: [], openMeme: undefined, vfx: ['rgbPunch'], meme: 'plain', cap: 'lilita', white: true, blk: true,
     title: q.title, emojis: [q.title[1]], capEmoji: CAP_EMO, song: q.song, drop: q.drop, from: 0, spd: 1.2, pitch: 1.25, center: true, pyramid: true, cu: CU_GOAT,
-    memeAt: [[q.memeOn(at) - T0, q.meme]], collage: [/^goat$/i, q.players.map((n) => `people/${n}_espn.png`)],
+    memeAt: [[q.memeOn(at) - T0, q.meme], ...(q.meme2 ? [[q.meme2[1](at) - T0, q.meme2[0]] as [number, string]] : [])], collage: [/^goat$/i, q.players.map((n) => `people/${n}_espn.png`)],
     trans: T0 > 0 ? 'flash' : undefined,
     fxAdd: [[player + 500 - T0, 'clock-tick', 0.3, Math.max(600, gotta - player - 600)], ...(q.stutter ? matt.slice(0, -1) : matt.slice(0, 1)).filter((t) => t > T0 + 300).map((t) => [t - 40 - T0, 'camera-shutter', 0.4] as [number, string, number])]};
   if (q.rvOn) sp.meta = {...sp.meta!, rv: q.rvOn(at)};
@@ -1048,3 +1076,25 @@ export const V64_COMPS: [string, () => JSX.Element, number][] = V64.map(([id, s,
 // lowercase captions, the touching slide-up pyramid (3 / 2 / 1 for its 6 players), rgb punch-ins; same cut, title, song, meme
 export const V65: [string, Spec, Var][] = V64.filter(([id]) => id === 'V64GoatQ').map(([, s, v]) => ['V65GoatQ', s, {...v, look: undefined, pop: undefined, pyramid: true, pyrSlide: true, vfx: ['rgbPunch']}]);
 export const V65_COMPS: [string, () => JSX.Element, number][] = V65.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// ==== v66 (user 2026-12-18): Goat edits where the voices change with what is said — fast + high-pitched or slow + deep —
+// and famous meme pop-ups (Drake, Doge, Distracted Boyfriend, One Does Not Simply, Two Buttons, Buff Doge). Original style.
+// source phrases: question 2150–7230, pause → 12700, "gotta be" 12780–13800, "Matthew Dellavedova man" 13820–15250,
+// laughs 15250–17900, "I could feel the tension" 17950–18810
+const HI = (a: number, b: number): RT => [a, b, 1.35, 1.3], LO = (a: number, b: number): RT => [a, b, 0.7, 0.56];
+const Q66S: Record<string, Q60> = {
+  // straight story: the question hyper-fast and squeaky, the name slow and deep, the laughs squeaky, the tension line deep
+  GoatS: {seq: [[0, 3950], [4030, 16030]], title: ['Bro Answered With *Zero* _Hesitation_', '1f480'], song: 'slide-da-treme-melodia', drop: 20.5,
+    players: ['cousins', 'rondo', 'griffin', 'kemba', 'ithomas', 'jcrawford'], meme: 'drake', memeOn: (at) => at(/^player$/) + 1500,
+    meme2: ['doge', (at) => at(/^man$/) + 900], rt: [HI(2150, 7230), LO(13820, 15250), HI(15250, 16900), LO(17900, 18810)]},
+  // "tension" dropped into the pause: the question slow and deep, the tension line squeaky, the name squeaky, the laughs deep
+  GoatT: {seq: [[0, 3950], [5626, 7030], [14600, 15600], [7800, 14600]], title: ['Nobody Expected *That* Name To _Come Out_', '1f62d'], song: 'funk-do-bounce', drop: 2,
+    players: ['lball', 'simmons', 'ayton', 'drummond', 'hayward', 'louwill'], meme: 'boyfriend', memeOn: (at) => at(/^player$/) + 1400,
+    meme2: ['boromir', (at) => at(/^man$/) + 500], rt: [LO(2150, 7230), HI(17900, 18810), HI(13820, 15250), LO(15250, 17900)]},
+  // laugh insert before the name: "gotta be" slow and deep, the name squeaky, the tension line deep
+  GoatU: {seq: [[0, 3950], [5775, 10540], [12300, 13300], [10540, 16030]], title: ['The Most *Unhinged* Pick You Will _Ever Hear_', '1f923'], song: 'meia-noite-phonk', drop: 8.5,
+    players: ['bogdanovic', 'huerter', 'nurkic', 'vucevic', 'schroder', 'rozier'], meme: 'twobuttons', memeOn: (at) => at(/^player$/) + 1500,
+    meme2: ['buffdoge', (at) => at(/^man$/) + 500], rt: [LO(12780, 13820), HI(13820, 15250), LO(17900, 18810)], rvOn: (at) => at(/^Matthew$/) - 150},
+};
+export const V66: [string, Spec, Var][] = Object.entries(Q66S).map(([id, q]) => { const [i, s, v] = mk60(id, q, 'V66'); return [i, s, {...v, pyrSlide: true, vfx: ['rgbPunch']}]; });
+export const V66_COMPS: [string, () => JSX.Element, number][] = V66.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
