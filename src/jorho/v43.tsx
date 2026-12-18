@@ -1098,3 +1098,11 @@ const Q66S: Record<string, Q60> = {
 };
 export const V66: [string, Spec, Var][] = Object.entries(Q66S).map(([id, q]) => { const [i, s, v] = mk60(id, q, 'V66'); return [i, s, {...v, pyrSlide: true, vfx: ['rgbPunch']}]; });
 export const V66_COMPS: [string, () => JSX.Element, number][] = V66.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// v67 (user 2026-12-18): GoatT with the deep slow voice on "NBA goat"; GoatU with "Matthew Dellavedova" deep and no repeated clip
+const Q67S: Record<string, Q60> = {
+  GoatT: {...Q66S.GoatT, seq: [[0, 3950], [4600, 7030], [14600, 15600], [7800, 14600]], rt: [LO(2780, 3650), LO(4460, 5150), HI(17900, 18810), HI(13820, 15250), LO(15250, 17900)]},
+  GoatU: {...Q66S.GoatU, seq: [[0, 3950], [4870, 16030]], rt: [LO(13820, 15250), HI(17900, 18810)]},
+};
+export const V67: [string, Spec, Var][] = Object.entries(Q67S).map(([id, q]) => { const [i, s, v] = mk60(id, q, 'V67'); return [i, s, {...v, pyrSlide: true, vfx: ['rgbPunch']}]; });
+export const V67_COMPS: [string, () => JSX.Element, number][] = V67.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
