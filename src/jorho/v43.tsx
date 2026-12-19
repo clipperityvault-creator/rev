@@ -1106,3 +1106,12 @@ const Q67S: Record<string, Q60> = {
 };
 export const V67: [string, Spec, Var][] = Object.entries(Q67S).map(([id, q]) => { const [i, s, v] = mk60(id, q, 'V67'); return [i, s, {...v, pyrSlide: true, vfx: ['rgbPunch']}]; });
 export const V67_COMPS: [string, () => JSX.Element, number][] = V67.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// v68 (user 2026-12-19): the slow parts only 0.8x (not 0.7x); GoatT also not as deep
+const LO8 = (a: number, b: number, tone = 0.56): RT => [a, b, 0.8, tone];
+const Q68S: Record<string, Q60> = {
+  GoatT: {...Q67S.GoatT, seq: [[0, 3950], [3960, 7030], [14600, 15600], [7670, 14600]], rt: [LO8(2780, 3650, 0.7), LO8(4460, 5150, 0.7), HI(17900, 18810), HI(13820, 15250), LO8(15250, 17900, 0.7)]},
+  GoatU: {...Q67S.GoatU, seq: [[0, 3950], [4600, 16030]], rt: [LO8(13820, 15250, 0.7), HI(17900, 18810)]},
+};
+export const V68: [string, Spec, Var][] = Object.entries(Q68S).map(([id, q]) => { const [i, s, v] = mk60(id, q, 'V68'); return [i, s, {...v, pyrSlide: true, vfx: ['rgbPunch']}]; });
+export const V68_COMPS: [string, () => JSX.Element, number][] = V68.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
