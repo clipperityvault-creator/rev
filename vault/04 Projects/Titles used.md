@@ -411,3 +411,5 @@
 - GoatX hook: "Come on, that's the best player of all time!"
 - GoatY hook: "Nah! That is mind-boggling"
 - GoatZ hook: "I'm the GOAT!"
+
+## v71 (GoatW–Z: hook inside the black-bar frame under the title; hook placement varies — W opens, X after the question, Y after the name, Z closes; same titles as v69b)

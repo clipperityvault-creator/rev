@@ -1158,7 +1158,7 @@ const H70: Record<string, [HK, [number, number][]]> = {
   GoatW: [['the_greatest_player', 0, 3300, 1.8], [[14600, 16030], [0, 3950], [7550, 14600]]],
   GoatX: [['cmon_best_player', 1500, 5050, 1.4], [[10540, 16030], [0, 3950], [7650, 10540]]],
   GoatY: [['trip_mind_boggling', 850, 3400, 1.3], [[0, 3950], [5340, 7030], [14600, 16030], [8330, 14600]]],
-  GoatZ: [['holy_scream', 4650, 6500, 3.2], [[6085, 9450], [0, 3950], [9450, 16030]]],
+  GoatZ: [['holy_scream', 4650, 6370, 3.2], [[5955, 9450], [0, 3950], [9450, 16030]]],
 };
 const HookClip = ({h}: {h: HK}) => {
   const f = useCurrentFrame(), k = Math.min(1, f / 4);
@@ -1176,3 +1176,31 @@ export const V70_COMPS: [string, () => JSX.Element, number][] = V70.map(([id, s,
   <Sequence durationInFrames={hookF(h)}><HookClip h={h} /></Sequence>
   <Sequence from={hookF(h)}><Ed s={s} v={v} spk="Goat" /></Sequence>
 </AbsoluteFill>, s.tl.total + (h[2] - h[1])]);
+
+// ==== v71 (user 2026-12-20): GoatW–Z — the hook now plays INSIDE the black-bar frame with the title caption on top (same
+// RefTitle as the edit), the hook clip filling the video box from its top so its burned caption stays below the box.
+const HookBar = ({h, v}: {h: HK; v: Var}) => {
+  const f = useCurrentFrame(), k = Math.min(1, f / 4);
+  return <Frame o={9999} top={v.title![0]} noIntro emoji={v.title![1]} bg="black" title={<RefTitle text={v.title![0]} emoji={v.title![1]} look={v.look} />}>
+    <OffthreadVideo src={staticFile(`hooks/${h[0]}.mp4`)} trimBefore={Math.round((h[1] / 1000) * FPS)} volume={h[3] ?? 1}
+      style={{position: 'absolute', left: 0, top: -60, width: 1080, height: 1920, transform: `scale(${1 + 0.04 * (1 - k)})`, transformOrigin: '50% 30%'}} />
+  </Frame>;
+};
+// where the hook goes (user: "the hook can't always start in the beginning"): W opens on it, X cuts to it right after the
+// question, Y right after the name, Z closes on it. A white flash + shutter on each cut in and out.
+const HookPos: Record<string, (s: Spec) => number> = {
+  GoatW: () => 0,
+  GoatX: (s) => (s.words.find((w) => /^player$/.test(w.text))?.at ?? 0) + 650,
+  GoatY: (s) => (s.words.find((w) => /^man$/.test(w.text))?.at ?? 0) + 450,
+  GoatZ: (s) => s.tl.total,
+};
+const Flash = ({n}: {n: number}) => { const f = useCurrentFrame(); const a = f < 4 ? 1 - f / 4 : f > n - 3 ? (f - (n - 3)) / 3 : 0;
+  return a > 0 ? <AbsoluteFill style={{background: '#fff', opacity: a}} /> : null; };
+export const V71_COMPS: [string, () => JSX.Element, number][] = V70.filter(([id]) => id !== 'V70GoatV').map(([id, s, v, h]) => {
+  const key = id.replace('V70', ''), t = Math.round((HookPos[key](s) / 1000) * FPS), hf = hookF(h), mid = t > 0 && t < Math.round((s.tl.total / 1000) * FPS);
+  return [id.replace('V70', 'V71'), () => <AbsoluteFill style={{background: '#000'}}>
+    {t > 0 && <Sequence durationInFrames={t}><Ed s={s} v={v} spk="Goat" /></Sequence>}
+    <Sequence from={t} durationInFrames={hf}><HookBar h={h} v={v} />{t > 0 && <><Flash n={hf} /><SfxTrack list={[sfx('camera-shutter', 0, 0.5), ...(mid ? [sfx('jorho-flash', ((hf - 3) / FPS) * 1000, 0.4)] : [])]} /></>}</Sequence>
+    {(t === 0 || mid) && <Sequence from={t + hf}><Sequence from={-t}><Ed s={s} v={v} spk="Goat" /></Sequence></Sequence>}
+  </AbsoluteFill>, s.tl.total + (h[2] - h[1])];
+});
