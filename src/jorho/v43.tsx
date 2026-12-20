@@ -3,7 +3,7 @@
 //   · how it begins (opening hook)  · the pop-up images (memes + people, never the same photo twice)
 //   · the VFX package  · a different famous song for every video (drop on the reveal, ~15 dB under the voices)
 import type {CSSProperties} from 'react';
-import {AbsoluteFill, Img, staticFile, useCurrentFrame} from 'remotion';
+import {AbsoluteFill, Img, OffthreadVideo, Sequence, staticFile, useCurrentFrame} from 'remotion';
 import SPK50 from './data/spk50.json';
 import {Cam, FPS, Music, SfxTrack, SpeechTrack, camRect, ease, pop, sfx, type CamCfg, type Seat} from '../e3/kit';
 import {Frame, GREEN, OneWord, RED, Tints, strobe, type Word} from './kit';
@@ -1147,3 +1147,32 @@ const Q69S: Record<string, Q60> = {
 };
 export const V69: [string, Spec, Var][] = Object.entries(Q69S).map(([id, q]) => { const [i, s, v] = mk60(id, q, 'V69'); return [i, s, {...v, pyrSlide: true, vfx: ['rgbPunch']}]; });
 export const V69_COMPS: [string, () => JSX.Element, number][] = V69.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// ==== v70 (user 2026-12-20): GoatV–Z again, each opening on a hook clip from the Backyard Breaks hooks folder ("That's the
+// GOAT… greatest player of all time", "greatest player to ever touch a basketball", …). The hook plays full-screen with its own
+// voice (framed from the top so its burned caption is off-screen), then the edit's own flash open cuts in. The long stare is
+// shortened by the hook's length so every video stays 15 s.
+type HK = [string, number, number, number?];
+const H70: Record<string, [HK, [number, number][]]> = {
+  GoatV: [['thats_the_goat', 0, 3100, 1.4], [[0, 3950], [7870, 16030]]],
+  GoatW: [['the_greatest_player', 0, 3300, 1.8], [[14600, 16030], [0, 3950], [7550, 14600]]],
+  GoatX: [['cmon_best_player', 1500, 5050, 1.4], [[10540, 16030], [0, 3950], [7650, 10540]]],
+  GoatY: [['trip_mind_boggling', 850, 3400, 1.3], [[0, 3950], [5340, 7030], [14600, 16030], [8330, 14600]]],
+  GoatZ: [['holy_scream', 4650, 6500, 3.2], [[6085, 9450], [0, 3950], [9450, 16030]]],
+};
+const HookClip = ({h}: {h: HK}) => {
+  const f = useCurrentFrame(), k = Math.min(1, f / 4);
+  return <AbsoluteFill style={{background: '#000', overflow: 'hidden'}}>
+    <OffthreadVideo src={staticFile(`hooks/${h[0]}.mp4`)} trimBefore={Math.round((h[1] / 1000) * FPS)} volume={h[3] ?? 1}
+      style={{position: 'absolute', left: 0, top: 0, width: 1080, height: 1920, transform: `scale(${1.6 + 0.05 * (1 - k)})`, transformOrigin: '50% 0%'}} />
+  </AbsoluteFill>;
+};
+export const V70: [string, Spec, Var, HK][] = Object.entries(Q69S).map(([id, q]) => {
+  const [hk, seq] = H70[id]; const [i, s, v] = mk60(id, {...q, seq}, 'V70');
+  return [i, s, {...v, pyrSlide: true, vfx: ['rgbPunch']}, hk];
+});
+const hookF = (h: HK) => Math.round(((h[2] - h[1]) / 1000) * FPS);
+export const V70_COMPS: [string, () => JSX.Element, number][] = V70.map(([id, s, v, h]) => [id, () => <AbsoluteFill>
+  <Sequence durationInFrames={hookF(h)}><HookClip h={h} /></Sequence>
+  <Sequence from={hookF(h)}><Ed s={s} v={v} spk="Goat" /></Sequence>
+</AbsoluteFill>, s.tl.total + (h[2] - h[1])]);

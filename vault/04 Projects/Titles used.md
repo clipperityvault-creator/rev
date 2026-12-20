@@ -404,3 +404,10 @@
 - GoatX: His Pick For The Greatest Of All Time Is Crazy 🤣
 - GoatY: Bro Named The Greatest Player Ever With A Straight Face 💀
 - GoatZ: 5 Seconds To Name The Greatest Of All Time 😭
+
+## v70 (GoatV–Z with a Backyard Breaks hook clip at the start; same titles as v69b)
+- GoatV hook: "That's the GOAT! That's the greatest player of all time!"
+- GoatW hook: "The greatest player to ever touch a basketball"
+- GoatX hook: "Come on, that's the best player of all time!"
+- GoatY hook: "Nah! That is mind-boggling"
+- GoatZ hook: "I'm the GOAT!"
