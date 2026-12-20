@@ -397,3 +397,10 @@
 - GoatX: His Friends Could Not Stop Laughing 🤣
 - GoatY: Bro Really Chose Violence With This Pick 💀
 - GoatZ: The Longest Pause Ever For This Answer 😭
+
+## v69b (user: use "greatest of all time" style hooks; replaces the v69 titles above)
+- GoatV: He Was Asked The Greatest Player Of All Time 😭
+- GoatW: Who Is The Greatest Of All Time? Not Him 💀
+- GoatX: His Pick For The Greatest Of All Time Is Crazy 🤣
+- GoatY: Bro Named The Greatest Player Ever With A Straight Face 💀
+- GoatZ: 5 Seconds To Name The Greatest Of All Time 😭

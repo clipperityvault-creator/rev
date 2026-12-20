@@ -1125,23 +1125,23 @@ export const V68_COMPS: [string, () => JSX.Element, number][] = V68.map(([id, s,
 // voices fast + high or 0.8x + slightly deep by phrase, a different cut each
 const Q69S: Record<string, Q60> = {
   // straight: "greatest of all time NBA player" slow, the name squeaky, the tension line slow
-  GoatV: {seq: [[0, 3950], [4770, 16030]], title: ['Nobody Could *Believe* What _He Just Said_', '1f62d'], song: 'after-dark-mr-kitty', drop: 31.5,
+  GoatV: {seq: [[0, 3950], [4770, 16030]], title: ['He Was Asked The *Greatest* Player Of _All Time_', '1f62d'], song: 'after-dark-mr-kitty', drop: 31.5,
     players: ['bosh', 'drose', 'rayallen', 'manu', 'tparker', 'iguodala'], meme: 'interesting', memeOn: (at) => at(/^player$/) + 1400,
     meme2: ['hannibal', (at) => at(/^man$/) + 500], rt: [LO8(5550, 7230, 0.7), HI(13820, 15250), LO8(17900, 18810, 0.7)]},
   // "I could feel the tension" first (squeaky) → the question ("who is your NBA goat" slow) → pause → squeaky name → laughs
-  GoatW: {seq: [[14600, 16030], [0, 3950], [4250, 14600]], title: ['Bro Did Not Even *Blink* Before _Saying This_', '1f480'], song: 'funk-estranho', drop: 9.75,
+  GoatW: {seq: [[14600, 16030], [0, 3950], [4250, 14600]], title: ['Who Is The *Greatest* Of All Time? _Not Him_', '1f480'], song: 'funk-estranho', drop: 9.75,
     players: ['billups', 'dwill', 'wall', 'jlin', 'odom', 'lamarcus'], meme: 'gettingpaid', memeOn: (at) => at(/^man$/) + 500,
     rt: [HI(17900, 18810), LO8(2150, 3650, 0.7), HI(13820, 15250)]},
   // loop: opens on the slow name, squeaky laughs, slow tension → question → pause → squeaky "gotta be…" → loops to the name
-  GoatX: {seq: [[10540, 16030], [0, 3950], [4100, 10540]], title: ['His *Friends* Could Not Stop _Laughing_', '1f923'], song: 'gangsta-paradise-phonk', drop: 69.75,
+  GoatX: {seq: [[10540, 16030], [0, 3950], [4100, 10540]], title: ['His Pick For The *Greatest* Of All Time Is _Crazy_', '1f923'], song: 'gangsta-paradise-phonk', drop: 69.75,
     players: ['noah', 'deng', 'millsap', 'mgasol', 'zbo', 'korver'], meme: 'buzz', memeOn: (at) => at(/^player$/) + 1400,
     meme2: ['successkid', (at) => at(/^man$/) + 700], rt: [LO8(13820, 15250, 0.7), HI(15250, 17900), LO8(17900, 18810, 0.7), HI(12780, 13820)]},
   // "tension" (slow) dropped into the pause; squeaky question, slow name, squeaky laughs
-  GoatY: {seq: [[0, 3950], [4090, 7030], [14600, 16030], [7030, 14600]], title: ['Bro Really Chose *Violence* With _This Pick_', '1f480'], song: 'kerosene-crystal-castles', drop: 2,
+  GoatY: {seq: [[0, 3950], [4090, 7030], [14600, 16030], [7030, 14600]], title: ['Bro Named The *Greatest* Player Ever With A _Straight Face_', '1f480'], song: 'kerosene-crystal-castles', drop: 2,
     players: ['batum', 'dragic', 'dgreen', 'egordon', 'jrsmith', 'monta'], meme: 'theydontknow', memeOn: (at) => at(/^tension$/) + 700,
     rt: [HI(2150, 5150), LO8(17900, 18810, 0.7), LO8(13820, 15250, 0.7), HI(15250, 16750)]},
   // opens on his silent stare → the question ("who is your NBA goat" slow) → squeaky "gotta be" → slow name → squeaky laughs
-  GoatZ: {seq: [[4235, 9450], [0, 3950], [9450, 16030]], title: ['The Longest Pause Ever For *This* _Answer_', '1f62d'], song: 'lovely-bastards-phonk', drop: 32.5,
+  GoatZ: {seq: [[4235, 9450], [0, 3950], [9450, 16030]], title: ['5 Seconds To Name The *Greatest* Of _All Time_', '1f62d'], song: 'lovely-bastards-phonk', drop: 32.5,
     players: ['scola', 'tprince', 'kanter', 'npowell', 'pjwash', 'tthompson'], meme: 'bus', memeOn: (at) => at(/^man$/) + 500,
     rt: [LO8(2150, 3650, 0.7), HI(12730, 13820), LO8(13820, 15250, 0.7), HI(15250, 17900)]},
 };
