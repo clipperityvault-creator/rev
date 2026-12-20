@@ -390,3 +390,10 @@
 - GoatS: Bro Answered With Zero Hesitation 💀
 - GoatT: Nobody Expected That Name To Come Out 😭
 - GoatU: The Most Unhinged Pick You Will Ever Hear 🤣
+
+## v69 (GoatV–Z; rules: 15 s, black bars, slide pyramid, no NBA GOAT/Tlaw in titles, no repeated clip, fast+high / 0.8x mild-deep voices, famous memes)
+- GoatV: Nobody Could Believe What He Just Said 😭
+- GoatW: Bro Did Not Even Blink Before Saying This 💀
+- GoatX: His Friends Could Not Stop Laughing 🤣
+- GoatY: Bro Really Chose Violence With This Pick 💀
+- GoatZ: The Longest Pause Ever For This Answer 😭

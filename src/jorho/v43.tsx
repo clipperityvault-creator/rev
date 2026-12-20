@@ -73,6 +73,10 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   drake: {img: 'drake.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1400}, doge: {img: 'doge.jpg', sfx: 'anime-wow', vol: 0.32, ms: 1400},
   boyfriend: {img: 'boyfriend.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, boromir: {img: 'boromir.jpg', sfx: 'meme-dundun', vol: 0.35, ms: 1400},
   twobuttons: {img: 'twobuttons.jpg', sfx: 'heartbeat-loud', vol: 0.4, ms: 1500}, buffdoge: {img: 'buffdoge.jpg', sfx: 'air-horn', vol: 0.3, ms: 1400},
+  interesting: {img: 'interesting.jpg', sfx: 'meme-orch', vol: 0.3, ms: 1400}, hannibal: {img: 'hannibal.jpg', sfx: 'mg-boom', vol: 0.35, ms: 1400},
+  buzz: {img: 'buzz.jpg', sfx: 'meme-tada', vol: 0.3, ms: 1400}, successkid: {img: 'successkid.jpg', sfx: 'crowd-cheer', vol: 0.3, ms: 1400},
+  gettingpaid: {img: 'gettingpaid.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, theydontknow: {img: 'theydontknow.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
+  bus: {img: 'bus.jpg', sfx: 'meme-violin', vol: 0.3, ms: 1500},
   spongeimagine: {img: 'spongeimagine.jpg', sfx: 'anime-wow', vol: 0.32, ms: 1400}, grandma: {img: 'grandma.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
   pigeon: {img: 'pigeon.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, skeleton: {img: 'skeleton.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
   mockingsponge: {img: 'mockingsponge.jpg', sfx: 'record-scratch', vol: 0.35, ms: 1200}, pawnstars: {img: 'pawnstars.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
@@ -1115,3 +1119,31 @@ const Q68S: Record<string, Q60> = {
 };
 export const V68: [string, Spec, Var][] = Object.entries(Q68S).map(([id, q]) => { const [i, s, v] = mk60(id, q, 'V68'); return [i, s, {...v, pyrSlide: true, vfx: ['rgbPunch']}]; });
 export const V68_COMPS: [string, () => JSX.Element, number][] = V68.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
+
+// ==== v69 (user 2026-12-20): the rest of the Goat edits, GoatV–GoatZ, with everything the user asked for so far: 15 s, original
+// black-bar style, slide-up pyramid, no "NBA GOAT" / Tlaw in titles, no clip shown twice, new players / songs / famous memes,
+// voices fast + high or 0.8x + slightly deep by phrase, a different cut each
+const Q69S: Record<string, Q60> = {
+  // straight: "greatest of all time NBA player" slow, the name squeaky, the tension line slow
+  GoatV: {seq: [[0, 3950], [4770, 16030]], title: ['Nobody Could *Believe* What _He Just Said_', '1f62d'], song: 'after-dark-mr-kitty', drop: 31.5,
+    players: ['bosh', 'drose', 'rayallen', 'manu', 'tparker', 'iguodala'], meme: 'interesting', memeOn: (at) => at(/^player$/) + 1400,
+    meme2: ['hannibal', (at) => at(/^man$/) + 500], rt: [LO8(5550, 7230, 0.7), HI(13820, 15250), LO8(17900, 18810, 0.7)]},
+  // "I could feel the tension" first (squeaky) → the question ("who is your NBA goat" slow) → pause → squeaky name → laughs
+  GoatW: {seq: [[14600, 16030], [0, 3950], [4250, 14600]], title: ['Bro Did Not Even *Blink* Before _Saying This_', '1f480'], song: 'funk-estranho', drop: 9.75,
+    players: ['billups', 'dwill', 'wall', 'jlin', 'odom', 'lamarcus'], meme: 'gettingpaid', memeOn: (at) => at(/^man$/) + 500,
+    rt: [HI(17900, 18810), LO8(2150, 3650, 0.7), HI(13820, 15250)]},
+  // loop: opens on the slow name, squeaky laughs, slow tension → question → pause → squeaky "gotta be…" → loops to the name
+  GoatX: {seq: [[10540, 16030], [0, 3950], [4100, 10540]], title: ['His *Friends* Could Not Stop _Laughing_', '1f923'], song: 'gangsta-paradise-phonk', drop: 69.75,
+    players: ['noah', 'deng', 'millsap', 'mgasol', 'zbo', 'korver'], meme: 'buzz', memeOn: (at) => at(/^player$/) + 1400,
+    meme2: ['successkid', (at) => at(/^man$/) + 700], rt: [LO8(13820, 15250, 0.7), HI(15250, 17900), LO8(17900, 18810, 0.7), HI(12780, 13820)]},
+  // "tension" (slow) dropped into the pause; squeaky question, slow name, squeaky laughs
+  GoatY: {seq: [[0, 3950], [4090, 7030], [14600, 16030], [7030, 14600]], title: ['Bro Really Chose *Violence* With _This Pick_', '1f480'], song: 'kerosene-crystal-castles', drop: 2,
+    players: ['batum', 'dragic', 'dgreen', 'egordon', 'jrsmith', 'monta'], meme: 'theydontknow', memeOn: (at) => at(/^tension$/) + 700,
+    rt: [HI(2150, 5150), LO8(17900, 18810, 0.7), LO8(13820, 15250, 0.7), HI(15250, 16750)]},
+  // opens on his silent stare → the question ("who is your NBA goat" slow) → squeaky "gotta be" → slow name → squeaky laughs
+  GoatZ: {seq: [[4235, 9450], [0, 3950], [9450, 16030]], title: ['The Longest Pause Ever For *This* _Answer_', '1f62d'], song: 'lovely-bastards-phonk', drop: 32.5,
+    players: ['scola', 'tprince', 'kanter', 'npowell', 'pjwash', 'tthompson'], meme: 'bus', memeOn: (at) => at(/^man$/) + 500,
+    rt: [LO8(2150, 3650, 0.7), HI(12730, 13820), LO8(13820, 15250, 0.7), HI(15250, 17900)]},
+};
+export const V69: [string, Spec, Var][] = Object.entries(Q69S).map(([id, q]) => { const [i, s, v] = mk60(id, q, 'V69'); return [i, s, {...v, pyrSlide: true, vfx: ['rgbPunch']}]; });
+export const V69_COMPS: [string, () => JSX.Element, number][] = V69.map(([id, s, v]) => [id, () => <Ed s={s} v={v} spk="Goat" />, s.tl.total]);
