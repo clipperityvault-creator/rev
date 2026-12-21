@@ -77,6 +77,7 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   buzz: {img: 'buzz.jpg', sfx: 'meme-tada', vol: 0.3, ms: 1400}, successkid: {img: 'successkid.jpg', sfx: 'crowd-cheer', vol: 0.3, ms: 1400},
   gettingpaid: {img: 'gettingpaid.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, theydontknow: {img: 'theydontknow.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
   bus: {img: 'bus.jpg', sfx: 'meme-violin', vol: 0.3, ms: 1500},
+  batmanslap: {img: 'batmanslap.jpg', sfx: 'meme-impact', vol: 0.35, ms: 1400}, bikefall: {img: 'bikefall2.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
   spongeimagine: {img: 'spongeimagine.jpg', sfx: 'anime-wow', vol: 0.32, ms: 1400}, grandma: {img: 'grandma.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
   pigeon: {img: 'pigeon.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, skeleton: {img: 'skeleton.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
   mockingsponge: {img: 'mockingsponge.jpg', sfx: 'record-scratch', vol: 0.35, ms: 1200}, pawnstars: {img: 'pawnstars.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
@@ -1204,3 +1205,20 @@ export const V71_COMPS: [string, () => JSX.Element, number][] = V70.filter(([id]
     {(t === 0 || mid) && <Sequence from={t + hf}><Sequence from={-t}><Ed s={s} v={v} spk="Goat" /></Sequence></Sequence>}
   </AbsoluteFill>, s.tl.total + (h[2] - h[1])];
 });
+
+// ==== v72 (user 2026-12-21): one last Goat edit, GoatAA. Everything from before: 15 s, black bars + title, slide-up pyramid
+// (new players), new song + memes, voices by phrase, no clip twice. The hook ("That's the GOAT! That's the greatest player of
+// all time!") drops in the MIDDLE of his long stare, inside the black bars, then back to the stare and "gotta be…".
+const QAA: Q60 = {seq: [[0, 3950], [7280, 16030]], title: ['He Took Forever To Pick The *Greatest* Of _All Time_', '1f62d'], song: 'close-eyes', drop: 20.1,
+  players: ['jrue', 'sbarnes', 'mobley', 'jjj', 'jalenw', 'duren'], meme: 'batmanslap', memeOn: (at) => at(/^man$/) + 500,
+  meme2: ['bikefall', (at) => at(/^[Gg]otta$/) + 250], rt: [HI(2150, 3650), LO8(5550, 7230, 0.7), LO8(13820, 15250, 0.7), HI(15250, 17900)]};
+const HAA: HK = ['thats_the_goat', 0, 3100, 1.4];
+const [AAid, AAs, AAv0] = mk60('GoatAA', QAA, 'V72'), AAv: Var = {...AAv0, pyrSlide: true, vfx: ['rgbPunch']};
+export const V72_COMPS: [string, () => JSX.Element, number][] = [[AAid, () => {
+  const t = Math.round((((AAs.words.find((w) => /^player$/.test(w.text))?.at ?? 0) + 900) / 1000) * FPS), hf = hookF(HAA);
+  return <AbsoluteFill style={{background: '#000'}}>
+    <Sequence durationInFrames={t}><Ed s={AAs} v={AAv} spk="Goat" /></Sequence>
+    <Sequence from={t} durationInFrames={hf}><HookBar h={HAA} v={AAv} /><Flash n={hf} /><SfxTrack list={[sfx('camera-shutter', 0, 0.5), sfx('jorho-flash', ((hf - 3) / FPS) * 1000, 0.4)]} /></Sequence>
+    <Sequence from={t + hf}><Sequence from={-t}><Ed s={AAs} v={AAv} spk="Goat" /></Sequence></Sequence>
+  </AbsoluteFill>;
+}, AAs.tl.total + (HAA[2] - HAA[1])]];

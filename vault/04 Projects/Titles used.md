@@ -413,3 +413,6 @@
 - GoatZ hook: "I'm the GOAT!"
 
 ## v71 (GoatW–Z: hook inside the black-bar frame under the title; hook placement varies — W opens, X after the question, Y after the name, Z closes; same titles as v69b)
+
+## v72 (one last Goat; hook mid-stare inside the bars)
+- GoatAA: He Took Forever To Pick The Greatest Of All Time 😭
