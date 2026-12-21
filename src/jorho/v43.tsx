@@ -1158,7 +1158,7 @@ const H70: Record<string, [HK, [number, number][]]> = {
   GoatW: [['the_greatest_player', 0, 3300, 1.8], [[14600, 16030], [0, 3950], [7550, 14600]]],
   GoatX: [['cmon_best_player', 1500, 5050, 1.4], [[10540, 16030], [0, 3950], [7650, 10540]]],
   GoatY: [['trip_mind_boggling', 850, 3400, 1.3], [[0, 3950], [5340, 7030], [14600, 16030], [8330, 14600]]],
-  GoatZ: [['holy_scream', 4650, 6370, 3.2], [[5955, 9450], [0, 3950], [9450, 16030]]],
+  GoatZ: [['holy_scream', 4650, 6370, 3.2], [[8550, 9450], [0, 3950], [4100, 6700], [9450, 16030]]],
 };
 const HookClip = ({h}: {h: HK}) => {
   const f = useCurrentFrame(), k = Math.min(1, f / 4);
