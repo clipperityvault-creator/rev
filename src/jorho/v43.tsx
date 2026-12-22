@@ -1232,6 +1232,7 @@ export const V72_COMPS: [string, () => JSX.Element, number][] = [[AAid, () => {
   </AbsoluteFill>;
 }, AAs.tl.total + (HAA[2] - HAA[1])]];
 
+// v73 fix (user): back to the ORIGINAL style (Montserrat white title with green / red words, normal colours, no grade)
 // ==== v73 (user 2026-12-22): three more, and each must NOT share a thumbnail with the others ("per batch … the same
 // thumbnails"). So each gets its own first frame, its own colour grade over the whole video (hook included), its own title
 // font + colours, its own hook at its own spot, new song, memes and players. Black bars, slide pyramid, SFX stay.
@@ -1251,15 +1252,15 @@ export const V73_COMPS: [string, () => JSX.Element, number][] = [
   mkHook('GoatAB', {seq: [[0, 3950], [P73.AB, 16030]], title: ['No Way He Picked *Him* As The _Greatest_', '1f62d'], song: 'murder-in-my-mind', drop: 16.8,
     players: ['ddaniels', 'tmurphy', 'hjones', 'bmiller', 'jaquez', 'kuminga'], meme: 'yoda', memeOn: (at) => at(/^player$/) + 1400,
     meme2: ['surprisedpikachu', (at) => at(/^man$/) + 500], rt: [HI(5550, 7230), LO8(13820, 15250, 0.7), HI(17900, 18810)]},
-    ['no_way_he_did_it', 0, 2000, 1.3], () => 0, {look: 'marker', grade: 'sepia(0.55) saturate(1.7) contrast(1.15) brightness(1.03)'}),
+    ['no_way_he_did_it', 0, 2000, 1.3], () => 0, {}),
   // AC — cool teal, Unbounded caps; zoom cold open on the name, ends on "gotta be…" then "Boom! Boom! Boom!" and loops to the name
   mkHook('GoatAC', {seq: [[10540, 16030], [0, 3950], [P73.AC, 10540]], title: ['The *Greatest* Of All Time Is _This Guy_?', '1f480'], song: 'neon-blade', drop: 10.2,
     players: ['podz', 'moody', 'dort', 'cwallace', 'nreid', 'conley'], meme: 'monkeypuppet', memeOn: (at) => at(/^player$/) + 1400,
     meme2: ['rollsafe', (at) => at(/^[Gg]otta$/) + 200], rt: [LO8(13820, 15250, 0.7), HI(15250, 17900), HI(2150, 3650), LO8(5550, 7230, 0.7)]},
-    ['costco_guys_boom', 0, 2900, 1.2], (s) => s.tl.total, {look: 'unbounded', open: 'zoom', grade: 'sepia(0.28) hue-rotate(160deg) saturate(1.2) contrast(1.16) brightness(0.99)'}),
+    ['costco_guys_boom', 0, 2900, 1.2], (s) => s.tl.total, {open: 'zoom'}),
   // AD — black & white, Archivo Black; opens on the table laughing, then the hook, then the question, stare, the name last
   mkHook('GoatAD', {seq: [[12000, 16030], [0, 3950], [P73.AD, 12000]], title: ['Everyone Laughed At His *Greatest* _Of All Time_', '1f923'], song: 'gigachad-theme', drop: 30.1,
     players: ['mcdaniels', 'divincenzo', 'gallen', 'pritchard', 'kessler', 'eason'], meme: 'rocklook', memeOn: (at) => at(/^player$/) + 1300,
     meme2: ['poohfancy', (at) => at(/^man$/) + 400], rt: [HI(15250, 17900), LO8(17900, 18810, 0.7), LO8(2150, 3650, 0.7), HI(13820, 15250)]},
-    ['the_greatest_player', 0, 3300, 1.8], (s) => wAt(s, /^tension$/) + 900, {look: 'archivo', open: 'glitch', grade: 'grayscale(1) contrast(1.32) brightness(1.06)'}),
+    ['the_greatest_player', 0, 3300, 1.8], (s) => wAt(s, /^tension$/) + 900, {open: 'glitch'}),
 ];
