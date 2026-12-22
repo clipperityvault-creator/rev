@@ -21,6 +21,9 @@ loadFont({family: 'Lilita One', url: staticFile('fonts/lilita-one-400-normal.wof
 loadFont({family: 'G Bangers', url: staticFile('fonts/bangers-400-normal.woff2'), weight: '400'});
 loadFont({family: 'G Anton', url: staticFile('fonts/anton-400-normal.woff2'), weight: '400'});
 loadFont({family: 'G Bungee', url: staticFile('fonts/bungee-400-normal.woff2'), weight: '400'});
+loadFont({family: 'G Marker', url: staticFile('fonts/permanent-marker-400-normal.woff2'), weight: '400'});
+loadFont({family: 'G Unbounded', url: staticFile('fonts/unbounded-800-normal.woff2'), weight: '800'});
+loadFont({family: 'G Archivo', url: staticFile('fonts/archivo-black-400-normal.woff2'), weight: '400'});
 
 type Open = 'tease' | 'teaseAfter' | 'zoom' | 'cast' | 'memeOpen' | 'question' | 'flash' | 'glitch';
 type Vfx = 'rgbPunch' | 'shakePunch' | 'wobble' | 'whip' | 'leak' | 'grain' | 'vhs' | 'vignette' | 'bloom' | 'bwReveal';
@@ -39,7 +42,7 @@ type Var = {open: Open; vfx: Vfx[]; meme: MemeStyle; song: string; drop?: number
   blk?: boolean; spd?: number;
   // v55 (user 2026-12-07): centre sticker collage; not every edit opens with a rewind — the hand-off after the cold open
   // and a device over the thinking pause change per version
-  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup' | 'flash'; muteOut?: [number, number][]; pyramid?: boolean; pyrSlide?: boolean; look?: 'bangers' | 'anton' | 'bungee'; pop?: 'strip' | 'fan' | 'orbs'; revFx?: 'heartbeat' | 'glitch'; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; collageAt?: number; fxAdd?: [number, string, number, number?][]};
+  center?: boolean; trans?: 'rewind' | 'earlier' | 'backup' | 'flash'; muteOut?: [number, number][]; pyramid?: boolean; pyrSlide?: boolean; look?: string; grade?: string; pop?: 'strip' | 'fan' | 'orbs'; revFx?: 'heartbeat' | 'glitch'; pauseFx?: 'countdown' | 'loading' | 'zoom'; cut?: [RegExp, string, string][]; cu?: [number, 'L' | 'M' | 'R' | 'P'][]; until?: RegExp; mystery?: boolean; pitch?: number; collageAt?: number; fxAdd?: [number, string, number, number?][]};
 // fresh memes for v44 (never used in an earlier batch); each keeps its own sound
 const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: number}> = {
   nick: {img: 'nick.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, leopoint: {img: 'leopoint.jpg', sfx: 'vine-boom', vol: 0.32, ms: 1300},
@@ -77,6 +80,9 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   buzz: {img: 'buzz.jpg', sfx: 'meme-tada', vol: 0.3, ms: 1400}, successkid: {img: 'successkid.jpg', sfx: 'crowd-cheer', vol: 0.3, ms: 1400},
   gettingpaid: {img: 'gettingpaid.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, theydontknow: {img: 'theydontknow.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
   bus: {img: 'bus.jpg', sfx: 'meme-violin', vol: 0.3, ms: 1500},
+  yoda: {img: 'yoda.jpg', sfx: 'meme-dundun', vol: 0.3, ms: 1400}, surprisedpikachu: {img: 'pikachu2.jpg', sfx: 'gasp', vol: 0.4, ms: 1300},
+  monkeypuppet: {img: 'monkeypuppet.jpg', sfx: 'meme-lwk', vol: 0.3, ms: 1400}, rollsafe: {img: 'rollsafe.jpg', sfx: 'jorho-ting', vol: 0.35, ms: 1300},
+  poohfancy: {img: 'poohfancy.jpg', sfx: 'rizz-sound-effect', vol: 0.3, ms: 1400}, rocklook: {img: 'rocklook.jpg', sfx: 'record-scratch', vol: 0.3, ms: 1400},
   batmanslap: {img: 'batmanslap.jpg', sfx: 'meme-impact', vol: 0.35, ms: 1400}, bikefall: {img: 'bikefall2.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
   spongeimagine: {img: 'spongeimagine.jpg', sfx: 'anime-wow', vol: 0.32, ms: 1400}, grandma: {img: 'grandma.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
   pigeon: {img: 'pigeon.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, skeleton: {img: 'skeleton.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
@@ -204,6 +210,9 @@ type Look = {tf: string; ts: number; lh: number; up: boolean; ls: number; main: 
 const LOOKS: Record<string, Look> = {
   bangers: {tf: 'G Bangers', ts: 70, lh: 74, up: false, ls: 2, main: '#FFE600', g: '#00E5FF', r: '#FF7A00', cf: 'G Bangers', cs: 84, cMain: '#FFE600', cHi: '#00E5FF', cUp: true},
   anton: {tf: 'G Anton', ts: 60, lh: 70, up: true, ls: 1, main: '#BDF3FF', g: '#FF3EA5', r: '#FFE600', cf: 'G Anton', cs: 74, cMain: '#BDF3FF', cHi: '#FF3EA5', cUp: true},
+  marker: {tf: 'G Marker', ts: 62, lh: 70, up: false, ls: 1, main: '#FFFFFF', g: '#FFD84A', r: '#FF5A36', cf: 'G Marker', cs: 78, cMain: '#FFFFFF', cHi: '#FFD84A', cUp: true},
+  unbounded: {tf: 'G Unbounded', ts: 44, lh: 58, up: true, ls: 0, main: '#E9FDFF', g: '#2DF5FF', r: '#FF3D7F', cf: 'G Unbounded', cs: 58, cMain: '#E9FDFF', cHi: '#2DF5FF', cUp: true},
+  archivo: {tf: 'G Archivo', ts: 52, lh: 62, up: false, ls: 0, main: '#FFFFFF', g: '#FFD400', r: '#FF2A2A', cf: 'G Archivo', cs: 70, cMain: '#FFFFFF', cHi: '#FFD400', cUp: false},
   bungee: {tf: 'G Bungee', ts: 48, lh: 62, up: false, ls: 0, main: '#FFB000', g: '#B57BFF', r: '#00FF94', cf: 'G Bungee', cs: 60, cMain: '#FFB000', cHi: '#B57BFF', cUp: false},
 };
 const RefCaps = ({o, words, y, hide = [], look}: {o: number; words: Word[]; y: number; hide?: [number, number][]; look?: string}) => {
@@ -351,7 +360,7 @@ const Ed = ({s, v, both, spk}: {s: Spec; v: Var; both?: boolean; spk?: string}) 
   const pz = (() => { const ws = [...s.words].map((w) => w.at).filter((t) => t >= (s.meta?.tl0 ?? 0)).sort((p, q) => p - q); let b: [number, number] | undefined;
     for (let i = 0; i < ws.length - 1; i++) if (ws[i + 1] - ws[i] > 2000 && (!b || ws[i + 1] - ws[i] > b[1] - b[0])) b = [ws[i] + 450, ws[i + 1] - 80]; return b; })();
   const pzK = pz && o >= pz[0] && o < pz[1] ? (o - pz[0]) / (pz[1] - pz[0]) : undefined;
-  const cam: CamCfg = {src: s.src, tl: s.tl, track: s.track, grade: v.blk ? 'contrast(1.12) saturate(1.32) brightness(1.02)' : 'contrast(1.06) saturate(1.05)', box: [BW, BH], baseH: v.cu ? 760 : 640, faceY: 0.42,
+  const cam: CamCfg = {src: s.src, tl: s.tl, track: s.track, grade: v.grade ?? (v.blk ? 'contrast(1.12) saturate(1.32) brightness(1.02)' : 'contrast(1.06) saturate(1.05)'), box: [BW, BH], baseH: v.cu ? 760 : 640, faceY: 0.42,
     wideX: both ? (src: number) => pairXOf(s.track, src, sideAt(spk, src)) : s.wideXAt ? () => s.wideXAt!(o) : s.wideX,
     who: v.cu ? (src: number) => { const q = v.cu!.reduce<string>((a, [t, w]) => (src >= t ? w : a), 'P'); return (q === 'P' ? 'W' : q) as Seat; } : both ? () => 'W' : () => shotAt(s.shots, o),
     zoom: () => (v.pauseFx === 'zoom' && pzK !== undefined ? 1 + 0.45 * pzK * pzK : 1) * (1 + 0.07 * ease(o, st, 3500, (x) => x)) * (punchOn !== undefined ? (o < punchOn + 550 ? 1.13 : 1 + 0.13 * (1 - (o - punchOn - 550) / 200)) : 1)};
@@ -1184,7 +1193,7 @@ const HookBar = ({h, v}: {h: HK; v: Var}) => {
   const f = useCurrentFrame(), k = Math.min(1, f / 4);
   return <Frame o={9999} top={v.title![0]} noIntro emoji={v.title![1]} bg="black" title={<RefTitle text={v.title![0]} emoji={v.title![1]} look={v.look} />}>
     <OffthreadVideo src={staticFile(`hooks/${h[0]}.mp4`)} trimBefore={Math.round((h[1] / 1000) * FPS)} volume={h[3] ?? 1}
-      style={{position: 'absolute', left: 0, top: -60, width: 1080, height: 1920, transform: `scale(${1 + 0.04 * (1 - k)})`, transformOrigin: '50% 30%'}} />
+      style={{position: 'absolute', left: 0, top: -60, width: 1080, height: 1920, filter: v.grade, transform: `scale(${1 + 0.04 * (1 - k)})`, transformOrigin: '50% 30%'}} />
   </Frame>;
 };
 // where the hook goes (user: "the hook can't always start in the beginning"): W opens on it, X cuts to it right after the
@@ -1222,3 +1231,35 @@ export const V72_COMPS: [string, () => JSX.Element, number][] = [[AAid, () => {
     <Sequence from={t + hf}><Sequence from={-t}><Ed s={AAs} v={AAv} spk="Goat" /></Sequence></Sequence>
   </AbsoluteFill>;
 }, AAs.tl.total + (HAA[2] - HAA[1])]];
+
+// ==== v73 (user 2026-12-22): three more, and each must NOT share a thumbnail with the others ("per batch … the same
+// thumbnails"). So each gets its own first frame, its own colour grade over the whole video (hook included), its own title
+// font + colours, its own hook at its own spot, new song, memes and players. Black bars, slide pyramid, SFX stay.
+const P73 = {AB: 6170, AC: 7070, AD: 7330};
+const mkHook = (id: string, q: Q60, h: HK, pos: (s: Spec) => number, extra: Partial<Var>): [string, () => JSX.Element, number] => {
+  const [i, s, v0] = mk60(id, q, 'V73'), v: Var = {...v0, pyrSlide: true, vfx: ['rgbPunch'], ...extra};
+  return [i, () => { const t = Math.round((pos(s) / 1000) * FPS), hf = hookF(h), end = Math.round((s.tl.total / 1000) * FPS), mid = t > 0 && t < end;
+    return <AbsoluteFill style={{background: '#000'}}>
+      {t > 0 && <Sequence durationInFrames={t}><Ed s={s} v={v} spk="Goat" /></Sequence>}
+      <Sequence from={t} durationInFrames={hf}><HookBar h={h} v={v} />{t > 0 && <><Flash n={hf} /><SfxTrack list={[sfx('camera-shutter', 0, 0.5), ...(mid ? [sfx('jorho-flash', ((hf - 3) / FPS) * 1000, 0.4)] : [])]} /></>}</Sequence>
+      {(t === 0 || mid) && <Sequence from={t + hf}><Sequence from={-t}><Ed s={s} v={v} spk="Goat" /></Sequence></Sequence>}
+    </AbsoluteFill>; }, s.tl.total + (h[2] - h[1])];
+};
+const wAt = (s: Spec, re: RegExp) => s.words.find((w) => re.test(w.text))?.at ?? 0;
+export const V73_COMPS: [string, () => JSX.Element, number][] = [
+  // AB — warm gold, Permanent Marker title; opens on the hook "No way he did it!" (a screaming guy = its own thumbnail)
+  mkHook('GoatAB', {seq: [[0, 3950], [P73.AB, 16030]], title: ['No Way He Picked *Him* As The _Greatest_', '1f62d'], song: 'murder-in-my-mind', drop: 16.8,
+    players: ['ddaniels', 'tmurphy', 'hjones', 'bmiller', 'jaquez', 'kuminga'], meme: 'yoda', memeOn: (at) => at(/^player$/) + 1400,
+    meme2: ['surprisedpikachu', (at) => at(/^man$/) + 500], rt: [HI(5550, 7230), LO8(13820, 15250, 0.7), HI(17900, 18810)]},
+    ['no_way_he_did_it', 0, 2000, 1.3], () => 0, {look: 'marker', grade: 'sepia(0.55) saturate(1.7) contrast(1.15) brightness(1.03)'}),
+  // AC — cool teal, Unbounded caps; zoom cold open on the name, ends on "gotta be…" then "Boom! Boom! Boom!" and loops to the name
+  mkHook('GoatAC', {seq: [[10540, 16030], [0, 3950], [P73.AC, 10540]], title: ['The *Greatest* Of All Time Is _This Guy_?', '1f480'], song: 'neon-blade', drop: 10.2,
+    players: ['podz', 'moody', 'dort', 'cwallace', 'nreid', 'conley'], meme: 'monkeypuppet', memeOn: (at) => at(/^player$/) + 1400,
+    meme2: ['rollsafe', (at) => at(/^[Gg]otta$/) + 200], rt: [LO8(13820, 15250, 0.7), HI(15250, 17900), HI(2150, 3650), LO8(5550, 7230, 0.7)]},
+    ['costco_guys_boom', 0, 2900, 1.2], (s) => s.tl.total, {look: 'unbounded', open: 'zoom', grade: 'sepia(0.28) hue-rotate(160deg) saturate(1.2) contrast(1.16) brightness(0.99)'}),
+  // AD — black & white, Archivo Black; opens on the table laughing, then the hook, then the question, stare, the name last
+  mkHook('GoatAD', {seq: [[12000, 16030], [0, 3950], [P73.AD, 12000]], title: ['Everyone Laughed At His *Greatest* _Of All Time_', '1f923'], song: 'gigachad-theme', drop: 30.1,
+    players: ['mcdaniels', 'divincenzo', 'gallen', 'pritchard', 'kessler', 'eason'], meme: 'rocklook', memeOn: (at) => at(/^player$/) + 1300,
+    meme2: ['poohfancy', (at) => at(/^man$/) + 400], rt: [HI(15250, 17900), LO8(17900, 18810, 0.7), LO8(2150, 3650, 0.7), HI(13820, 15250)]},
+    ['the_greatest_player', 0, 3300, 1.8], (s) => wAt(s, /^tension$/) + 900, {look: 'archivo', open: 'glitch', grade: 'grayscale(1) contrast(1.32) brightness(1.06)'}),
+];

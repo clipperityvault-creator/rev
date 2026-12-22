@@ -416,3 +416,8 @@
 
 ## v72 (one last Goat; hook mid-stare inside the bars)
 - GoatAA: He Took Forever To Pick The Greatest Of All Time 😭
+
+## v73 (3 Goat edits with distinct thumbnails: own first frame, colour grade, title font, hook + spot)
+- GoatAB: No Way He Picked Him As The Greatest 😭
+- GoatAC: The Greatest Of All Time Is This Guy? 💀
+- GoatAD: Everyone Laughed At His Greatest Of All Time 🤣
