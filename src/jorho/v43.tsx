@@ -1272,16 +1272,20 @@ export const V73_COMPS: [string, () => JSX.Element, number][] = [
 // ==== v74 (user 2026-12-23): three more Goat edits, original style (white Montserrat title, green / red words, black bars,
 // normal colours). Thumbnails differ by the first frame: AE opens on a new hook (scream in the green room), AF on his stare
 // with a glitch, AG on the wide table ("tension") with the zoom-in. New hooks, songs, memes and players.
+const plainGoat = (id: string, q: Q60, extra: Partial<Var>, pre: string): [string, () => JSX.Element, number] => {
+  const [i, sp, v0] = mk60(id, q, pre), v: Var = {...v0, pyrSlide: true, vfx: ['rgbPunch'], ...extra};
+  return [i, () => <Ed s={sp} v={v} spk="Goat" />, sp.tl.total];
+};
 const P74 = {AE: 4800, AF: 8450, AG: 4730};
 export const V74_COMPS: [string, () => JSX.Element, number][] = [
   mkHook('GoatAE', {seq: [[0, 3950], [P74.AE, 16030]], title: ['He Really Said *This* For The Greatest _Of All Time_', '1f480'], song: 'sahara', drop: 35.5,
     players: ['jjohnson2', 'edey', 'amen', 'ausar', 'jabari', 'keyonte'], meme: 'harold', memeOn: (at) => at(/^player$/) + 1400,
     meme2: ['leocheers', (at) => at(/^man$/) + 500], rt: [HI(2150, 3650), LO8(13820, 15250, 0.7), HI(15250, 17900)]},
     ['banggg', 0, 1050, 1.3], () => 0, {}, 'V74'),
-  mkHook('GoatAF', {seq: [[P74.AF, 9450], [0, 3950], [4100, 6430], [9450, 16030]], title: ['Asked For The *Greatest* Ever And _Said This_', '1f62d'], song: 'why-not', drop: 5.1,
+  plainGoat('GoatAF', {seq: [[P74.AF, 9450], [0, 3950], [4100, 7580], [9450, 16030]], title: ['Asked For The *Greatest* Ever And _Said This_', '1f62d'], song: 'why-not', drop: 5.1,
     players: ['sexton', 'monk', 'kpj', 'mathurin', 'nembhard', 'nesmith'], meme: 'pablo', memeOn: (at) => at(/^player$/) + 1500,
     meme2: ['hamster', (at) => at(/^[Gg]otta$/) + 200], rt: [LO8(5550, 7230, 0.7), HI(12730, 13820), LO8(13820, 15250, 0.7)]},
-    ['omg_hotter', 0, 1150, 1.3, -330], (s) => wAt(s, /^man$/) + 450, {open: 'glitch'}, 'V74'),
+    {open: 'glitch'}, 'V74'),  // no hook (user: "make it smooth, don't insert the hook")
   mkHook('GoatAG', {seq: [[14600, 16030], [0, 3950], [P74.AG, 14600]], title: ['The *Greatest* Of All Time Answer Nobody _Expected_', '1f923'], song: 'scary-garry', drop: 6.4,
     players: ['toppin', 'djj', 'zubac', 'braun', 'pwatson', 'jovic'], meme: 'shockfahh', memeOn: (at) => at(/^player$/) + 1400,
     meme2: ['cryingcat', (at) => at(/^man$/) + 500], rt: [HI(17900, 18810), LO8(2150, 3650, 0.7), HI(13820, 15250), HI(15250, 17900)]},
