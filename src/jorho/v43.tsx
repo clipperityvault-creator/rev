@@ -1286,7 +1286,7 @@ export const V74_COMPS: [string, () => JSX.Element, number][] = [
     players: ['sexton', 'monk', 'kpj', 'mathurin', 'nembhard', 'nesmith'], meme: 'pablo', memeOn: (at) => at(/^player$/) + 1500,
     meme2: ['hamster', (at) => at(/^[Gg]otta$/) + 200], rt: [LO8(5550, 7230, 0.7), HI(12730, 13820), LO8(13820, 15250, 0.7)]},
     {open: 'glitch'}, 'V74'),  // no hook (user: "make it smooth, don't insert the hook")
-  mkHook('GoatAG', {seq: [[14600, 16030], [0, 3950], [P74.AG, 14600]], title: ['The *Greatest* Of All Time Answer Nobody _Expected_', '1f923'], song: 'scary-garry', drop: 6.4,
+  mkHook('GoatAG', {seq: [[14600, 16030], [0, 3950], [P74.AG, 14600]], title: ['Bro Took His Time And *Still* Said _This_', '1f923'], song: 'scary-garry', drop: 6.4,
     players: ['toppin', 'djj', 'zubac', 'braun', 'pwatson', 'jovic'], meme: 'shockfahh', memeOn: (at) => at(/^player$/) + 1400,
     meme2: ['cryingcat', (at) => at(/^man$/) + 500], rt: [HI(17900, 18810), LO8(2150, 3650, 0.7), HI(13820, 15250), HI(15250, 17900)]},
     ['funny_scream', 1900, 3080, 1.2], (s) => s.tl.total, {open: 'zoom'}, 'V74'),

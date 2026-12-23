@@ -149,3 +149,5 @@ Edit podcast/streamer clips into viral vertical Shorts in a **meme / brainrot cl
   camera = close-up of whoever talks (two-shot for group moments); mystery cold open (name bleeped, mouth pixelated, silhouette, reaction, white flash, rewind);
   keep the thinking pause (suspense, clock tick); player collage stays up until the answer; memes + cutaways go FULL-FRAME with a white flash;
   punchier grade; background music sped up (nightcore 1.2x, *-su.mp3).
+
+- **Goat titles (user 2026-12-23):** from GoatAG on, use "greatest of all time" only sometimes, not in every title. Still no "NBA GOAT" / Tlaw.

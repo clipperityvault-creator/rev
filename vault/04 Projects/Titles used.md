@@ -426,3 +426,4 @@
 - GoatAE: He Really Said This For The Greatest Of All Time 💀
 - GoatAF: Asked For The Greatest Ever And Said This 😭
 - GoatAG: The Greatest Of All Time Answer Nobody Expected 🤣
+- GoatAG (retitled; rule from GoatAG on: use "greatest of all time" only sometimes, not in every title): Bro Took His Time And Still Said This 🤣
