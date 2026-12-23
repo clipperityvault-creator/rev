@@ -86,6 +86,7 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   harold: {img: 'harold.jpg', sfx: 'spongebob-boowomp', vol: 0.35, ms: 1400}, leocheers: {img: 'leocheers.jpg', sfx: 'crowd-cheer', vol: 0.3, ms: 1400},
   pablo: {img: 'pablo.jpg', sfx: 'crickets', vol: 0.35, ms: 1500}, hamster: {img: 'hamster.jpg', sfx: 'meme-impact', vol: 0.35, ms: 1300},
   spongesad: {img: 'spongesad.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1400}, cryingcat: {img: 'cryingcat.jpg', sfx: 'oh-hell-nah', vol: 0.35, ms: 1400},
+  shockfahh: {img: 'shocked.jpg', sfx: 'fahhh', vol: 0.45, ms: 1500},
   batmanslap: {img: 'batmanslap.jpg', sfx: 'meme-impact', vol: 0.35, ms: 1400}, bikefall: {img: 'bikefall2.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
   spongeimagine: {img: 'spongeimagine.jpg', sfx: 'anime-wow', vol: 0.32, ms: 1400}, grandma: {img: 'grandma.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
   pigeon: {img: 'pigeon.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, skeleton: {img: 'skeleton.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
@@ -1282,7 +1283,7 @@ export const V74_COMPS: [string, () => JSX.Element, number][] = [
     meme2: ['hamster', (at) => at(/^[Gg]otta$/) + 200], rt: [LO8(5550, 7230, 0.7), HI(12730, 13820), LO8(13820, 15250, 0.7)]},
     ['omg_hotter', 0, 1150, 1.3, -330], (s) => wAt(s, /^man$/) + 450, {open: 'glitch'}, 'V74'),
   mkHook('GoatAG', {seq: [[14600, 16030], [0, 3950], [P74.AG, 14600]], title: ['The *Greatest* Of All Time Answer Nobody _Expected_', '1f923'], song: 'scary-garry', drop: 6.4,
-    players: ['toppin', 'djj', 'zubac', 'braun', 'pwatson', 'jovic'], meme: 'spongesad', memeOn: (at) => at(/^player$/) + 1400,
+    players: ['toppin', 'djj', 'zubac', 'braun', 'pwatson', 'jovic'], meme: 'shockfahh', memeOn: (at) => at(/^player$/) + 1400,
     meme2: ['cryingcat', (at) => at(/^man$/) + 500], rt: [HI(17900, 18810), LO8(2150, 3650, 0.7), HI(13820, 15250), HI(15250, 17900)]},
     ['funny_scream', 1900, 3080, 1.2], (s) => s.tl.total, {open: 'zoom'}, 'V74'),
 ];
