@@ -83,6 +83,9 @@ const NEW_MEMES: Record<string, {img: string; sfx: string; vol: number; ms: numb
   yoda: {img: 'yoda.jpg', sfx: 'meme-dundun', vol: 0.3, ms: 1400}, surprisedpikachu: {img: 'pikachu2.jpg', sfx: 'gasp', vol: 0.4, ms: 1300},
   monkeypuppet: {img: 'monkeypuppet.jpg', sfx: 'meme-lwk', vol: 0.3, ms: 1400}, rollsafe: {img: 'rollsafe.jpg', sfx: 'jorho-ting', vol: 0.35, ms: 1300},
   poohfancy: {img: 'poohfancy.jpg', sfx: 'rizz-sound-effect', vol: 0.3, ms: 1400}, rocklook: {img: 'rocklook.jpg', sfx: 'record-scratch', vol: 0.3, ms: 1400},
+  harold: {img: 'harold.jpg', sfx: 'spongebob-boowomp', vol: 0.35, ms: 1400}, leocheers: {img: 'leocheers.jpg', sfx: 'crowd-cheer', vol: 0.3, ms: 1400},
+  pablo: {img: 'pablo.jpg', sfx: 'crickets', vol: 0.35, ms: 1500}, hamster: {img: 'hamster.jpg', sfx: 'meme-impact', vol: 0.35, ms: 1300},
+  spongesad: {img: 'spongesad.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1400}, cryingcat: {img: 'cryingcat.jpg', sfx: 'oh-hell-nah', vol: 0.35, ms: 1400},
   batmanslap: {img: 'batmanslap.jpg', sfx: 'meme-impact', vol: 0.35, ms: 1400}, bikefall: {img: 'bikefall2.jpg', sfx: 'meme-trombone', vol: 0.3, ms: 1500},
   spongeimagine: {img: 'spongeimagine.jpg', sfx: 'anime-wow', vol: 0.32, ms: 1400}, grandma: {img: 'grandma.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400},
   pigeon: {img: 'pigeon.jpg', sfx: 'huh-cat', vol: 0.4, ms: 1400}, skeleton: {img: 'skeleton.jpg', sfx: 'crickets', vol: 0.35, ms: 1500},
@@ -1162,7 +1165,7 @@ export const V69_COMPS: [string, () => JSX.Element, number][] = V69.map(([id, s,
 // GOAT… greatest player of all time", "greatest player to ever touch a basketball", …). The hook plays full-screen with its own
 // voice (framed from the top so its burned caption is off-screen), then the edit's own flash open cuts in. The long stare is
 // shortened by the hook's length so every video stays 15 s.
-type HK = [string, number, number, number?];
+type HK = [string, number, number, number?, number?];
 const H70: Record<string, [HK, [number, number][]]> = {
   GoatV: [['thats_the_goat', 0, 3100, 1.4], [[0, 3950], [7870, 16030]]],
   GoatW: [['the_greatest_player', 0, 3300, 1.8], [[14600, 16030], [0, 3950], [7550, 14600]]],
@@ -1193,7 +1196,7 @@ const HookBar = ({h, v}: {h: HK; v: Var}) => {
   const f = useCurrentFrame(), k = Math.min(1, f / 4);
   return <Frame o={9999} top={v.title![0]} noIntro emoji={v.title![1]} bg="black" title={<RefTitle text={v.title![0]} emoji={v.title![1]} look={v.look} />}>
     <OffthreadVideo src={staticFile(`hooks/${h[0]}.mp4`)} trimBefore={Math.round((h[1] / 1000) * FPS)} volume={h[3] ?? 1}
-      style={{position: 'absolute', left: 0, top: -60, width: 1080, height: 1920, filter: v.grade, transform: `scale(${1 + 0.04 * (1 - k)})`, transformOrigin: '50% 30%'}} />
+      style={{position: 'absolute', left: 0, top: h[4] ?? -60, width: 1080, height: 1920, filter: v.grade, transform: `scale(${1 + 0.04 * (1 - k)})`, transformOrigin: '50% 30%'}} />
   </Frame>;
 };
 // where the hook goes (user: "the hook can't always start in the beginning"): W opens on it, X cuts to it right after the
@@ -1237,8 +1240,8 @@ export const V72_COMPS: [string, () => JSX.Element, number][] = [[AAid, () => {
 // thumbnails"). So each gets its own first frame, its own colour grade over the whole video (hook included), its own title
 // font + colours, its own hook at its own spot, new song, memes and players. Black bars, slide pyramid, SFX stay.
 const P73 = {AB: 6170, AC: 7070, AD: 7330};
-const mkHook = (id: string, q: Q60, h: HK, pos: (s: Spec) => number, extra: Partial<Var>): [string, () => JSX.Element, number] => {
-  const [i, s, v0] = mk60(id, q, 'V73'), v: Var = {...v0, pyrSlide: true, vfx: ['rgbPunch'], ...extra};
+const mkHook = (id: string, q: Q60, h: HK, pos: (s: Spec) => number, extra: Partial<Var>, pre = 'V73'): [string, () => JSX.Element, number] => {
+  const [i, s, v0] = mk60(id, q, pre), v: Var = {...v0, pyrSlide: true, vfx: ['rgbPunch'], ...extra};
   return [i, () => { const t = Math.round((pos(s) / 1000) * FPS), hf = hookF(h), end = Math.round((s.tl.total / 1000) * FPS), mid = t > 0 && t < end;
     return <AbsoluteFill style={{background: '#000'}}>
       {t > 0 && <Sequence durationInFrames={t}><Ed s={s} v={v} spk="Goat" /></Sequence>}
@@ -1263,4 +1266,23 @@ export const V73_COMPS: [string, () => JSX.Element, number][] = [
     players: ['mcdaniels', 'divincenzo', 'gallen', 'pritchard', 'kessler', 'eason'], meme: 'rocklook', memeOn: (at) => at(/^player$/) + 1300,
     meme2: ['poohfancy', (at) => at(/^man$/) + 400], rt: [HI(15250, 17900), LO8(17900, 18810, 0.7), LO8(2150, 3650, 0.7), HI(13820, 15250)]},
     ['the_greatest_player', 0, 3300, 1.8], (s) => wAt(s, /^tension$/) + 900, {open: 'glitch'}),
+];
+
+// ==== v74 (user 2026-12-23): three more Goat edits, original style (white Montserrat title, green / red words, black bars,
+// normal colours). Thumbnails differ by the first frame: AE opens on a new hook (scream in the green room), AF on his stare
+// with a glitch, AG on the wide table ("tension") with the zoom-in. New hooks, songs, memes and players.
+const P74 = {AE: 4800, AF: 8450, AG: 4730};
+export const V74_COMPS: [string, () => JSX.Element, number][] = [
+  mkHook('GoatAE', {seq: [[0, 3950], [P74.AE, 16030]], title: ['He Really Said *This* For The Greatest _Of All Time_', '1f480'], song: 'sahara', drop: 35.5,
+    players: ['jjohnson2', 'edey', 'amen', 'ausar', 'jabari', 'keyonte'], meme: 'harold', memeOn: (at) => at(/^player$/) + 1400,
+    meme2: ['leocheers', (at) => at(/^man$/) + 500], rt: [HI(2150, 3650), LO8(13820, 15250, 0.7), HI(15250, 17900)]},
+    ['banggg', 0, 1050, 1.3], () => 0, {}, 'V74'),
+  mkHook('GoatAF', {seq: [[P74.AF, 9450], [0, 3950], [4100, 6430], [9450, 16030]], title: ['Asked For The *Greatest* Ever And _Said This_', '1f62d'], song: 'why-not', drop: 5.1,
+    players: ['sexton', 'monk', 'kpj', 'mathurin', 'nembhard', 'nesmith'], meme: 'pablo', memeOn: (at) => at(/^player$/) + 1500,
+    meme2: ['hamster', (at) => at(/^[Gg]otta$/) + 200], rt: [LO8(5550, 7230, 0.7), HI(12730, 13820), LO8(13820, 15250, 0.7)]},
+    ['omg_hotter', 0, 1150, 1.3, -330], (s) => wAt(s, /^man$/) + 450, {open: 'glitch'}, 'V74'),
+  mkHook('GoatAG', {seq: [[14600, 16030], [0, 3950], [P74.AG, 14600]], title: ['The *Greatest* Of All Time Answer Nobody _Expected_', '1f923'], song: 'scary-garry', drop: 6.4,
+    players: ['toppin', 'djj', 'zubac', 'braun', 'pwatson', 'jovic'], meme: 'spongesad', memeOn: (at) => at(/^player$/) + 1400,
+    meme2: ['cryingcat', (at) => at(/^man$/) + 500], rt: [HI(17900, 18810), LO8(2150, 3650, 0.7), HI(13820, 15250), HI(15250, 17900)]},
+    ['funny_scream', 1900, 3080, 1.2], (s) => s.tl.total, {open: 'zoom'}, 'V74'),
 ];

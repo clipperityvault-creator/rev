@@ -421,3 +421,8 @@
 - GoatAB: No Way He Picked Him As The Greatest 😭
 - GoatAC: The Greatest Of All Time Is This Guy? 💀
 - GoatAD: Everyone Laughed At His Greatest Of All Time 🤣
+
+## v74 (3 more Goat edits, original style; distinct first frames + new hooks)
+- GoatAE: He Really Said This For The Greatest Of All Time 💀
+- GoatAF: Asked For The Greatest Ever And Said This 😭
+- GoatAG: The Greatest Of All Time Answer Nobody Expected 🤣
