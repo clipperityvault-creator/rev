@@ -22,6 +22,7 @@ export type ShortSpec = {
   pops?: {src: number; code: string; x: number; y: number}[]; // iOS emoji pop-ups on key words (source ms, screen px)
   env?: {stepMs: number; v: number[]}; // voice/scream activity of the stream audio (0..1) → music ducks under it
   react?: [number, number]; // source window: punch in on the hosts' cam for their real reaction
+  clean?: boolean; // brand rule (Backyard Breaks rejection 2026-12-24): no emoji bursts / pops, no colour filter
 };
 const R = '#E8202A', G = '#22C55E', GREEN = '#33E62E';
 const stroke = '0 0 2px #000, 3px 3px 0 #000, -3px 3px 0 #000, 3px -3px 0 #000, -3px -3px 0 #000, 0 6px 10px rgba(0,0,0,.7)';
@@ -103,7 +104,7 @@ export const ShortPull = ({s}: {s: ShortSpec}) => {
           <OffthreadVideo src={staticFile(g.file)} style={{width: 1080, height: 1920}} /></div></AbsoluteFill>
       </Sequence>;
       return <Sequence key={k} from={f(tl.out[k])} durationInFrames={dur} layout="none">
-        <AbsoluteFill style={reactK > 0 ? {transformOrigin: '540px 120px', transform: `scale(${1 + 0.5 * reactK})`, filter: 'saturate(1.2) contrast(1.08)'} : {transformOrigin: `${Z.o[0]}px ${Z.o[1]}px`, transform: `translate(${whip * 50 + shake}px, ${shake * 0.6}px) scale(${z})`, filter: `${whip ? `blur(${whip * 12}px) ` : ''}saturate(1.2) contrast(1.08)`}}>
+        <AbsoluteFill style={reactK > 0 ? {transformOrigin: '540px 120px', transform: `scale(${1 + 0.5 * reactK})`, filter: s.clean ? undefined : 'saturate(1.2) contrast(1.08)'} : {transformOrigin: `${Z.o[0]}px ${Z.o[1]}px`, transform: `translate(${whip * 50 + shake}px, ${shake * 0.6}px) scale(${z})`, filter: `${whip ? `blur(${whip * 12}px) ` : ''}${s.clean ? '' : 'saturate(1.2) contrast(1.08)'}` || undefined}}>
           <OffthreadVideo src={staticFile(s.src)} muted trimBefore={f(g.src[0])} playbackRate={g.rate ?? 1} style={{width: 1080, height: 1920}} />
           {g.blur && <div style={{position: 'absolute', left: g.blur[0], top: g.blur[1], width: g.blur[2], height: g.blur[3], borderRadius: 16, backdropFilter: 'blur(26px)', WebkitBackdropFilter: 'blur(26px)', background: 'rgba(20,20,20,.12)'}} />}
         </AbsoluteFill>
@@ -127,7 +128,8 @@ export const ShortPull = ({s}: {s: ShortSpec}) => {
     {seg.kind === 'stream' && chunk && <div style={{position: 'absolute', left: 30, right: 30, top: 1180 - 300 * reactK, textAlign: 'center', fontFamily: 'Montserrat', fontWeight: 900, fontSize: 84, lineHeight: 1.05, color: '#fff', textShadow: stroke,
       transform: `scale(${0.85 + 0.15 * spring({frame: f(o - chunk.at), fps: FPS, config: {damping: 14, stiffness: 260}})})`}}>
       {chunk.ws.map((w, j) => <span key={j} style={{color: j === chunk.key ? GREEN : '#fff'}}>{w}{j < chunk.ws.length - 1 ? ' ' : ''}</span>)}</div>}
-    {o >= rv && <div style={{position: 'absolute', left: 20, right: 20, top: 250 + 1150 * reactK, textAlign: 'center', fontFamily: 'Montserrat', fontWeight: 900, lineHeight: 1.02}}>
+    {o >= rv && <div style={{position: 'absolute', left: s.clean ? 150 : 20, right: s.clean ? 150 : 20, top: 250 + 1150 * reactK, textAlign: 'center', fontFamily: 'Montserrat', fontWeight: 900, lineHeight: 1.02,
+      ...(s.clean ? {background: 'rgba(0,0,0,.72)', borderRadius: 28, padding: '14px 10px 18px', opacity: Math.min(1, (o - rv - 120) / 120)} : {})}}>
       <div style={{fontSize: 84, color: '#fff', textShadow: stroke, transform: `scale(${titleK(0)})`}}>{s.title[0]}</div>
       <div style={{fontSize: 68, color: R, textShadow: stroke, transform: `scale(${titleK(4)})`}}>{s.title[1]}</div>
       <div style={{fontSize: 92, color: G, textShadow: stroke, transform: `scale(${titleK(8) * (1 + pulse * 2)})`}}>{price}</div>
@@ -142,7 +144,7 @@ export const ShortPull = ({s}: {s: ShortSpec}) => {
       return <div key={j} style={{position: 'absolute', left: p.x - 90, top: p.y - 90, width: 180, height: 180, transform: `scale(${k * out}) rotate(${(1 - k) * -25 + Math.sin((o - at) / 140) * 6}deg)`,
         filter: 'drop-shadow(0 8px 12px rgba(0,0,0,.55))'}}><Img src={staticFile(`emoji-ios/${p.code}.png`)} style={{width: 180, height: 180}} /></div>; })}
     {/* reveal burst: money + fire fly out from the card */}
-    {o >= rv && o < rv + 1100 && ['1f4b0', '1f525', '1f4b8', '1f631', '1f4b0', '2728', '1f525', '1f4b8'].map((c, j) => {
+    {!s.clean && o >= rv && o < rv + 1100 && ['1f4b0', '1f525', '1f4b8', '1f631', '1f4b0', '2728', '1f525', '1f4b8'].map((c, j) => {
       const t = (o - rv) / 1100, a = (j / 8) * Math.PI * 2 + 0.4, d = 140 + 520 * (1 - (1 - t) ** 2);
       return <Img key={j} src={staticFile(`emoji-ios/${c}.png`)} style={{position: 'absolute', left: 540 + Math.cos(a) * d - 55, top: 1150 + Math.sin(a) * d * 0.9 + 260 * t * t - 55, width: 110, height: 110,
         opacity: 1 - t * t, transform: `rotate(${(j % 2 ? 1 : -1) * t * 120}deg)`}} />; })}

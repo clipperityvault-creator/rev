@@ -151,3 +151,5 @@ Edit podcast/streamer clips into viral vertical Shorts in a **meme / brainrot cl
   punchier grade; background music sped up (nightcore 1.2x, *-su.mp3).
 
 - **Goat titles (user 2026-12-23):** from GoatAG on, use "greatest of all time" only sometimes, not in every title. Still no "NBA GOAT" / Tlaw.
+
+- **Backyard Breaks rejection (2026-12-24, ClipHouse):** "Low-quality edit: too many unrelated meme overlays and heavy filters. Backyard Breaks wants clean edits with a clear hook that leads into the real pull." Pull edits: NO memes, NO emoji bursts, NO colour filters, no unrelated cutaways; hook = the pull itself (blurred teaser + hook text) → build-up → reveal → real reaction. Code: `ShortPull` with `clean: true` (src/pulls/batch11.tsx).
